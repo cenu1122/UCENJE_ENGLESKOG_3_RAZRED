@@ -1,0 +1,275 @@
+
+<!DOCTYPE html>
+<html lang="bs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IN, AT & UNDER – Uči engleski</title>
+<style>
+body {
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:#f4f6ff;
+  color:#202747;
+}
+header {
+  background:linear-gradient(120deg,#315bea,#8b5ce8);
+  color:white;
+  text-align:center;
+  padding:25px 15px;
+}
+main {
+  max-width:850px;
+  margin:auto;
+  padding:18px;
+}
+.card {
+  background:white;
+  padding:20px;
+  border-radius:18px;
+  margin:15px 0;
+  box-shadow:0 3px 12px #26346a12;
+}
+h2 { color:#315bea; }
+.example {
+  background:#f0f3ff;
+  padding:13px;
+  border-radius:12px;
+  margin:10px 0;
+}
+button {
+  border:0;
+  background:#315bea;
+  color:white;
+  padding:13px 18px;
+  border-radius:12px;
+  cursor:pointer;
+  margin:5px;
+  font-size:16px;
+}
+.answer {
+  display:block;
+  width:100%;
+  background:#eef1ff;
+  color:#202747;
+  border:2px solid #dce2f7;
+  text-align:left;
+}
+.answer:disabled { cursor:default; }
+#feedback {
+  font-weight:bold;
+  margin:15px 0;
+  min-height:25px;
+}
+#question {
+  font-size:22px;
+  font-weight:bold;
+  margin:20px 0;
+}
+.back { background:#777; }
+</style>
+</head>
+<body>
+
+<header>
+<h1>📍 IN, AT & UNDER</h1>
+<p>Nauči gdje se nešto nalazi na engleskom!</p>
+</header>
+
+<main>
+
+<div class="card">
+<h2>🟢 1. IN – U / UNUTRA</h2>
+<p>Koristimo IN kada se nešto nalazi unutar prostora ili predmeta.</p>
+
+<div class="example">
+<b>The cat is in the box.</b><br>
+Mačka je u kutiji.
+<button onclick="speak('The cat is in the box')">🔊 Slušaj</button>
+</div>
+
+<div class="example">
+<b>I am in the room.</b><br>
+Ja sam u sobi.
+<button onclick="speak('I am in the room')">🔊 Slušaj</button>
+</div>
+
+<div class="example">
+<b>The milk is in the fridge.</b><br>
+Mlijeko je u frižideru.
+<button onclick="speak('The milk is in the fridge')">🔊 Slušaj</button>
+</div>
+</div>
+
+<div class="card">
+<h2>🔵 2. AT – NA / KOD</h2>
+<p>Koristimo AT za određeno mjesto ili lokaciju.</p>
+
+<div class="example">
+<b>I am at school.</b><br>
+Ja sam u školi.
+<button onclick="speak('I am at school')">🔊 Slušaj</button>
+</div>
+
+<div class="example">
+<b>She is at home.</b><br>
+Ona je kod kuće.
+<button onclick="speak('She is at home')">🔊 Slušaj</button>
+</div>
+
+<div class="example">
+<b>He is at the bus stop.</b><br>
+On je na autobuskoj stanici.
+<button onclick="speak('He is at the bus stop')">🔊 Slušaj</button>
+</div>
+</div>
+
+<div class="card">
+<h2>🟠 3. UNDER – ISPOD</h2>
+<p>Koristimo UNDER kada se nešto nalazi ispod drugog predmeta.</p>
+
+<div class="example">
+<b>The dog is under the table.</b><br>
+Pas je ispod stola.
+<button onclick="speak('The dog is under the table')">🔊 Slušaj</button>
+</div>
+
+<div class="example">
+<b>The ball is under the bed.</b><br>
+Lopta je ispod kreveta.
+<button onclick="speak('The ball is under the bed')">🔊 Slušaj</button>
+</div>
+
+<div class="example">
+<b>The shoes are under the chair.</b><br>
+Cipele su ispod stolice.
+<button onclick="speak('The shoes are under the chair')">🔊 Slušaj</button>
+</div>
+</div>
+
+<div class="card">
+<h2>🧠 4. Vrijeme za kviz!</h2>
+<p>Izaberi tačan odgovor.</p>
+
+<div id="progress"></div>
+<div id="question"></div>
+<div id="answers"></div>
+<div id="feedback"></div>
+<button id="next" onclick="nextQuestion()" style="display:none">
+Sljedeće ➜
+</button>
+</div>
+
+<div class="card">
+<h2>⭐ Zapamti!</h2>
+<p>🟢 IN = unutra</p>
+<p>🔵 AT = na određenom mjestu / kod</p>
+<p>🟠 UNDER = ispod</p>
+</div>
+
+<button class="back" onclick="location.href='index.html'">
+← Nazad na početnu stranicu
+</button>
+
+</main>
+
+<script>
+function speak(text) {
+  if (!('speechSynthesis' in window)) return;
+  speechSynthesis.cancel();
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.lang = 'en-GB';
+  utterance.rate = 0.8;
+  speechSynthesis.speak(utterance);
+}
+
+const questions = [
+ {q:"The cat is ___ the box.",a:"in",o:["in","at","under"]},
+ {q:"I am ___ school.",a:"at",o:["in","at","under"]},
+ {q:"The dog is ___ the table.",a:"under",o:["in","at","under"]},
+ {q:"The milk is ___ the fridge.",a:"in",o:["in","at","under"]},
+ {q:"She is ___ home.",a:"at",o:["in","at","under"]},
+ {q:"The ball is ___ the bed.",a:"under",o:["in","at","under"]},
+ {q:"The books are ___ the bag.",a:"in",o:["in","at","under"]},
+ {q:"He is ___ the bus stop.",a:"at",o:["in","at","under"]},
+ {q:"The shoes are ___ the chair.",a:"under",o:["in","at","under"]},
+ {q:"I am ___ my room.",a:"in",o:["in","at","under"]}
+];
+
+let index = 0;
+let score = 0;
+let answered = false;
+
+function showQuestion() {
+  answered = false;
+  const q = questions[index];
+
+  document.getElementById("progress").textContent =
+    "Pitanje " + (index+1) + " / " + questions.length;
+
+  document.getElementById("question").textContent = q.q;
+  document.getElementById("feedback").textContent = "";
+  document.getElementById("next").style.display = "none";
+
+  document.getElementById("answers").innerHTML =
+    q.o.map(option =>
+      `<button class="answer" onclick="checkAnswer(this,'${option}')">${option.toUpperCase()}</button>`
+    ).join("");
+}
+
+function checkAnswer(btn, answer) {
+  if (answered) return;
+  answered = true;
+
+  const correct = questions[index].a;
+  document.querySelectorAll(".answer").forEach(b => b.disabled = true);
+
+  if (answer === correct) {
+    score++;
+    btn.style.background = "#d9fbe5";
+    document.getElementById("feedback").textContent =
+      "✅ Bravo! Tačan odgovor!";
+    document.getElementById("feedback").style.color = "#168044";
+  } else {
+    btn.style.background = "#ffe3e3";
+    document.getElementById("feedback").textContent =
+      "❌ Tačan odgovor je: " + correct.toUpperCase();
+    document.getElementById("feedback").style.color = "#c03939";
+  }
+
+  document.getElementById("next").style.display = "inline-block";
+}
+
+function nextQuestion() {
+  index++;
+
+  if (index < questions.length) {
+    showQuestion();
+  } else {
+    document.getElementById("question").textContent =
+      "🎉 Završio/la si kviz!";
+    document.getElementById("answers").innerHTML = "";
+    document.getElementById("progress").textContent =
+      "Osvojeni bodovi: " + score + " / " + questions.length;
+    document.getElementById("feedback").textContent =
+      score >= 8 ? "🏆 Odlično! Sjajno poznaješ IN, AT i UNDER!" :
+      score >= 5 ? "👏 Dobro! Ponovi lekciju i pokušaj ponovo." :
+      "💪 Samo vježbaj! Možeš ti to!";
+    document.getElementById("next").style.display = "none";
+    const restart = document.createElement("button");
+    restart.textContent = "🔄 Ponovi kviz";
+    restart.onclick = () => {
+      index = 0;
+      score = 0;
+      showQuestion();
+      restart.remove();
+    };
+    document.getElementById("feedback").after(restart);
+  }
+}
+
+showQuestion();
+</script>
+
+</body>
+</html>
