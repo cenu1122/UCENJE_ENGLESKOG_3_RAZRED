@@ -1,0 +1,443 @@
+
+<!DOCTYPE html>
+<html lang="bs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mali detektiv – Engleski kroz igru</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: linear-gradient(135deg, #dff6ff, #f5e5ff);
+  color: #26334a;
+  text-align: center;
+  min-height: 100vh;
+}
+
+.container {
+  width: min(950px, 94%);
+  margin: 25px auto;
+  background: white;
+  padding: 25px;
+  border-radius: 25px;
+  box-shadow: 0 8px 30px #52608025;
+}
+
+h1 { color: #6551c8; margin-bottom: 8px; }
+h2 { color: #6551c8; }
+
+.subtitle { color: #68758b; }
+
+.stats {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 20px 0;
+}
+
+.stat {
+  background: #f0edff;
+  padding: 12px 20px;
+  border-radius: 14px;
+  font-weight: bold;
+}
+
+#timer { color: #e05b58; }
+
+#gameGrid {
+  display: grid;
+  gap: 7px;
+  margin: 25px auto;
+  max-width: 700px;
+}
+
+.tile {
+  border: 2px solid #e8e8f5;
+  background: #f7f7ff;
+  border-radius: 12px;
+  aspect-ratio: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  cursor: pointer;
+  font-size: clamp(20px, 4vw, 38px);
+  transition: .15s;
+  min-width: 0;
+  padding: 0;
+}
+
+.tile:hover {
+  background: #e9e4ff;
+  transform: scale(1.05);
+}
+
+.tile:disabled { cursor: default; }
+
+.tile.correct {
+  background: #c9f7d8;
+  border-color: #38b66a;
+  animation: pop .35s;
+}
+
+.tile.wrong { background: #ffe0e0; }
+
+@keyframes pop {
+  50% { transform: scale(1.2); }
+}
+
+button.action {
+  border: none;
+  background: #6954cf;
+  color: white;
+  padding: 14px 25px;
+  font-size: 17px;
+  font-weight: bold;
+  border-radius: 14px;
+  cursor: pointer;
+  margin: 8px;
+}
+
+button.action:hover { background: #5140ad; }
+
+button:disabled { opacity: .6; cursor: default; }
+
+#message {
+  min-height: 35px;
+  font-size: 19px;
+  font-weight: bold;
+  margin: 15px 0;
+}
+
+.panel {
+  background: #f6f4ff;
+  padding: 25px;
+  border-radius: 18px;
+  margin-top: 20px;
+}
+
+.hidden { display: none; }
+
+.quiz-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 12px;
+  margin: 20px auto;
+  max-width: 550px;
+}
+
+.quiz-option {
+  background: white;
+  border: 2px solid #d8d1ff;
+  border-radius: 13px;
+  padding: 15px;
+  font-size: 18px;
+  cursor: pointer;
+}
+
+.quiz-option:hover { background: #e9e4ff; }
+
+.quiz-option:disabled { cursor: default; }
+
+.stars {
+  color: #f2ae22;
+  font-size: 30px;
+}
+
+@media (max-width: 500px) {
+  .container { padding: 14px; }
+  #gameGrid { gap: 4px; }
+  .tile { border-radius: 7px; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <div id="welcome">
+    <div style="font-size:65px">🕵️‍♂️</div>
+    <h1>MALI DETEKTIV</h1>
+    <h2>Pronađi uljeza i nauči engleski!</h2>
+    <p class="subtitle">
+      Pronađi jednu ikonicu koja se razlikuje od ostalih.
+      Zatim odgovori na pitanje iz engleskog jezika!
+    </p>
+    <div class="panel">
+      <p>🔎 Pronađi različitu ikonicu.</p>
+      <p>⏱️ Pazi na vrijeme!</p>
+      <p>⭐ Osvoji zvjezdice.</p>
+      <p>🇬🇧 Nauči novu englesku riječ.</p>
+    </div>
+    <button class="action" onclick="startGame()">ZAPOČNI IGRU 🚀</button>
+  </div>
+
+  <div id="game" class="hidden">
+    <h1>🔎 Pronađi uljeza!</h1>
+    <div class="stats">
+      <div class="stat">Nivo: <span id="level">1</span>/6</div>
+      <div class="stat">⭐ Bodovi: <span id="score">0</span></div>
+      <div class="stat">⏱️ Vrijeme: <span id="timer">20</span>s</div>
+    </div>
+
+    <p id="instruction">Pronađi ikonicu koja je drugačija!</p>
+    <div id="gameGrid"></div>
+    <div id="message"></div>
+  </div>
+
+  <div id="quiz" class="hidden">
+    <div style="font-size:55px">🇬🇧</div>
+    <h1>Engleski izazov!</h1>
+    <p id="quizQuestion"></p>
+    <div id="quizOptions" class="quiz-options"></div>
+    <div id="quizMessage"></div>
+  </div>
+
+  <div id="finish" class="hidden">
+    <div style="font-size:65px">🏆</div>
+    <h1>BRAVO, DETEKTIVE!</h1>
+    <p>Prešao/la si sve nivoe!</p>
+    <div class="stars">⭐⭐⭐⭐⭐⭐</div>
+    <h2>Osvojeni bodovi: <span id="finalScore">0</span></h2>
+    <p>Odlično si zapažao/la i učio/la engleski!</p>
+    <button class="action" onclick="restartGame()">IGRAJ PONOVO 🔄</button>
+  </div>
+
+</div>
+
+<script>
+const levels = [
+  { count: 12, cols: 4, time: 20 },
+  { count: 20, cols: 5, time: 20 },
+  { count: 30, cols: 6, time: 18 },
+  { count: 42, cols: 7, time: 16 },
+  { count: 56, cols: 8, time: 14 },
+  { count: 72, cols: 9, time: 12 }
+];
+
+// Parovi sličnih ikonica
+const iconPairs = [
+  ["🍏", "🍎"],
+  ["🐶", "🐺"],
+  ["🐱", "🐯"],
+  ["🐸", "🐢"],
+  ["🐻", "🐼"],
+  ["🚗", "🚙"],
+  ["🍋", "🍊"],
+  ["🌞", "🌝"],
+  ["🟡", "🟠"],
+  ["🔵", "🟣"],
+  ["🐰", "🐹"],
+  ["🍒", "🍓"]
+];
+
+const englishQuestions = [
+  { q: "Kako se na engleskom kaže JABUKA?", options: ["Apple", "Banana", "Orange"], answer: "Apple" },
+  { q: "Kako se na engleskom kaže PAS?", options: ["Cat", "Dog", "Bird"], answer: "Dog" },
+  { q: "Kako se na engleskom kaže MAČKA?", options: ["Fish", "Horse", "Cat"], answer: "Cat" },
+  { q: "Kako se na engleskom kaže SUNCE?", options: ["Moon", "Sun", "Star"], answer: "Sun" },
+  { q: "Kako se na engleskom kaže AUTO?", options: ["Car", "Bus", "Train"], answer: "Car" },
+  { q: "Kako se na engleskom kaže ZEC?", options: ["Bear", "Rabbit", "Duck"], answer: "Rabbit" },
+  { q: "Kako se na engleskom kaže ŽUTA?", options: ["Blue", "Green", "Yellow"], answer: "Yellow" },
+  { q: "Kako se na engleskom kaže PTICA?", options: ["Bird", "Dog", "Fish"], answer: "Bird" },
+  { q: "Kako se na engleskom kaže MJESEC?", options: ["Star", "Moon", "Sun"], answer: "Moon" },
+  { q: "Kako se na engleskom kaže CVIJET?", options: ["Tree", "Flower", "House"], answer: "Flower" }
+];
+
+let currentLevel = 0;
+let score = 0;
+let timerInterval = null;
+let timeLeft = 0;
+let oddIndex = -1;
+let locked = false;
+let currentQuestion = null;
+let questionAnswered = false;
+
+function showScreen(screen) {
+  ["welcome", "game", "quiz", "finish"].forEach(id => {
+    document.getElementById(id).classList.add("hidden");
+  });
+  document.getElementById(screen).classList.remove("hidden");
+}
+
+function startGame() {
+  currentLevel = 0;
+  score = 0;
+  document.getElementById("score").textContent = score;
+  showScreen("game");
+  startLevel();
+}
+
+function startLevel() {
+  clearInterval(timerInterval);
+  locked = false;
+
+  const level = levels[currentLevel];
+  timeLeft = level.time;
+
+  document.getElementById("level").textContent = currentLevel + 1;
+  document.getElementById("timer").textContent = timeLeft;
+  document.getElementById("message").textContent =
+    "Pronađi jednu ikonicu koja se razlikuje!";
+
+  const grid = document.getElementById("gameGrid");
+  grid.innerHTML = "";
+  grid.style.gridTemplateColumns = `repeat(${level.cols}, minmax(0, 1fr))`;
+
+  const pair = iconPairs[Math.floor(Math.random() * iconPairs.length)];
+  const normalIcon = pair[0];
+  const oddIcon = pair[1];
+
+  oddIndex = Math.floor(Math.random() * level.count);
+
+  for (let i = 0; i < level.count; i++) {
+    const tile = document.createElement("button");
+    tile.className = "tile";
+    tile.type = "button";
+    tile.textContent = i === oddIndex ? oddIcon : normalIcon;
+    tile.setAttribute("aria-label", "Ikonica " + (i + 1));
+
+    tile.addEventListener("click", () => chooseTile(i, tile));
+    grid.appendChild(tile);
+  }
+
+  timerInterval = setInterval(() => {
+    timeLeft--;
+    document.getElementById("timer").textContent = timeLeft;
+
+    if (timeLeft <= 0) {
+      clearInterval(timerInterval);
+      locked = true;
+      revealAnswer();
+    }
+  }, 1000);
+}
+
+function chooseTile(index, tile) {
+  if (locked) return;
+
+  if (index === oddIndex) {
+    locked = true;
+    clearInterval(timerInterval);
+
+    tile.classList.add("correct");
+    score += 10;
+    document.getElementById("score").textContent = score;
+    document.getElementById("message").textContent =
+      "🎉 Bravo! Pronašao/la si uljeza! +10 bodova";
+
+    document.querySelectorAll(".tile").forEach(button => {
+      button.disabled = true;
+    });
+
+    setTimeout(showEnglishQuestion, 1200);
+  } else {
+    tile.classList.add("wrong");
+    tile.disabled = true;
+    document.getElementById("message").textContent =
+      "🙂 Nije ta ikonica. Pokušaj ponovo!";
+  }
+}
+
+function revealAnswer() {
+  const tiles = document.querySelectorAll(".tile");
+  if (tiles[oddIndex]) {
+    tiles[oddIndex].classList.add("correct");
+  }
+
+  document.getElementById("message").innerHTML =
+    "⏰ Vrijeme je isteklo! Pogledaj zelenu ikonicu i pokušaj ponovo.";
+
+  const button = document.createElement("button");
+  button.className = "action";
+  button.textContent = "Pokušaj ponovo";
+  button.onclick = startLevel;
+  document.getElementById("message").appendChild(
+    document.createElement("br")
+  );
+  document.getElementById("message").appendChild(button);
+}
+
+function showEnglishQuestion() {
+  showScreen("quiz");
+
+  currentQuestion =
+    englishQuestions[Math.floor(Math.random() * englishQuestions.length)];
+
+  questionAnswered = false;
+
+  document.getElementById("quizQuestion").textContent =
+    currentQuestion.q;
+
+  document.getElementById("quizMessage").textContent = "";
+
+  const options = document.getElementById("quizOptions");
+  options.innerHTML = "";
+
+  currentQuestion.options.forEach(option => {
+    const button = document.createElement("button");
+    button.className = "quiz-option";
+    button.textContent = option;
+    button.onclick = () => checkEnglishAnswer(option, button);
+    options.appendChild(button);
+  });
+}
+
+function checkEnglishAnswer(answer, button) {
+  if (questionAnswered) return;
+  questionAnswered = true;
+
+  const buttons = document.querySelectorAll(".quiz-option");
+  buttons.forEach(b => b.disabled = true);
+
+  if (answer === currentQuestion.answer) {
+    score += 10;
+    document.getElementById("quizMessage").innerHTML =
+      "🎉 Tačan odgovor! Odlično! +10 bodova";
+    button.style.background = "#c9f7d8";
+  } else {
+    document.getElementById("quizMessage").innerHTML =
+      "💡 Tačan odgovor je: <b>" +
+      currentQuestion.answer +
+      "</b>. Samo nastavi da učiš!";
+    button.style.background = "#ffe0e0";
+  }
+
+  document.getElementById("score").textContent = score;
+
+  const nextButton = document.createElement("button");
+  nextButton.className = "action";
+  nextButton.textContent =
+    currentLevel === levels.length - 1
+      ? "Završi igru 🏆"
+      : "Sljedeći nivo ➜";
+
+  nextButton.onclick = nextLevel;
+  document.getElementById("quizOptions").appendChild(nextButton);
+}
+
+function nextLevel() {
+  currentLevel++;
+
+  if (currentLevel >= levels.length) {
+    document.getElementById("finalScore").textContent = score;
+    showScreen("finish");
+  } else {
+    showScreen("game");
+    startLevel();
+  }
+}
+
+function restartGame() {
+  clearInterval(timerInterval);
+  startGame();
+}
+
+</script>
+</body>
+</html>
