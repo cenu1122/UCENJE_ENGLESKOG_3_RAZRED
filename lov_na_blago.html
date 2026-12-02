@@ -5,908 +5,547 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Lov na blago – Engleski kroz igru!</title>
-
 <style>
 *{box-sizing:border-box}
-
 body{
-  margin:0;
-  padding:16px;
-  font-family:Arial,sans-serif;
-  background:linear-gradient(135deg,#c9efff,#fff0c8);
-  color:#263238;
-  text-align:center;
+ margin:0;background:#102b46;color:white;
+ font-family:Arial,sans-serif;text-align:center;
 }
-
-.container{max-width:900px;margin:auto}
-
-h1{color:#174b6b;margin-bottom:5px}
-h2{color:#24566c}
-
-.panel{
-  background:white;
-  padding:22px;
-  border-radius:22px;
-  box-shadow:0 5px 18px #00000015;
-  margin:16px 0;
+#app{max-width:1000px;margin:auto;padding:12px}
+h1{margin:8px 0;color:#ffdc69;text-shadow:2px 3px #71421c}
+#setup{
+ background:linear-gradient(#176b91,#073b5b);
+ border:4px solid #e8bd63;border-radius:20px;
+ padding:20px;margin:12px auto;max-width:700px;
 }
-
+h2{color:#ffe18a}
 button{
-  border:0;
-  border-radius:14px;
-  padding:13px 18px;
-  margin:6px;
-  font-size:17px;
-  font-weight:bold;
-  cursor:pointer;
-  background:#2386a8;
-  color:white;
-  transition:.2s;
+ border:0;border-radius:12px;padding:12px 18px;
+ margin:6px;background:#ffcf56;color:#44290c;
+ font-size:17px;font-weight:bold;cursor:pointer;
+ box-shadow:0 4px #a66a22;
 }
-
-button:hover{filter:brightness(.92);transform:translateY(-2px)}
-button:disabled{opacity:.5;cursor:not-allowed;transform:none}
-
-.hidden{display:none!important}
-
-.grade{
-  background:#7256bd;
-  min-width:115px;
+button:hover{filter:brightness(1.1);transform:translateY(-1px)}
+button:active{transform:translateY(3px);box-shadow:0 1px #a66a22}
+button.selected{background:#72e6a1;box-shadow:0 4px #26804a}
+#gameArea{display:none}
+#hud{
+ display:flex;justify-content:space-between;gap:8px;
+ flex-wrap:wrap;margin:8px 0;
 }
-
-.category{
-  background:#f0f7ff;
-  color:#234;
-  border:2px solid #c9e3f4;
-  min-width:140px;
-  min-height:105px;
+.stat{
+ background:#174b65;border:2px solid #e8bd63;
+ border-radius:10px;padding:9px 13px;font-weight:bold;
 }
-
-.category span{
-  display:block;
-  font-size:34px;
-  margin-bottom:7px;
+canvas{
+ width:100%;height:auto;display:block;
+ border:4px solid #e8bd63;border-radius:14px;
+ background:#79d8ef;touch-action:none;
 }
-
-.back{background:#687780}
-
-.stats{
-  font-size:17px;
-  font-weight:bold;
-  color:#285b72;
-  line-height:1.8;
+#message{min-height:25px;color:#ffe18a;font-weight:bold;margin:8px}
+#controls{
+ display:flex;justify-content:space-between;align-items:center;
+ max-width:500px;margin:10px auto;gap:12px;
 }
-
-.map{
-  display:grid;
-  grid-template-columns:repeat(3,1fr);
-  gap:12px;
-  max-width:650px;
-  margin:20px auto;
+#controls button{
+ width:75px;height:62px;font-size:25px;
+ background:#f3c45d;touch-action:none;user-select:none;
 }
-
-.island{
-  background:linear-gradient(145deg,#d8f0c5,#a9d994);
-  border:3px solid #80b96c;
-  border-radius:18px;
-  padding:12px 5px;
-  min-height:105px;
-  color:#234;
-  font-size:30px;
+#controls .jump{width:125px;background:#72df9b}
+#questionBox{
+ display:none;position:fixed;inset:0;z-index:5;
+ background:#061b2bd9;align-items:center;justify-content:center;
+ padding:15px;
 }
-
-.island small{
-  display:block;
-  font-size:13px;
-  margin-top:5px;
+#questionCard{
+ width:min(520px,100%);background:#fff8df;color:#38260e;
+ border:5px solid #e8bd63;border-radius:22px;padding:20px;
+ box-shadow:0 10px 40px #0008;
 }
-
-.island.unlocked{
-  background:linear-gradient(145deg,#fff1b7,#ffd76e);
-  border-color:#e5ae3d;
+#questionCard h2{color:#8b4b17;margin-top:0}
+#questionText{font-size:23px;font-weight:bold;margin:15px 0}
+#answers{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#answers button{margin:0;min-height:55px;background:#f4d58b}
+#answers button:disabled{opacity:.7}
+#visual{
+ display:none;background:#d7f1ff;border-radius:14px;
+ padding:15px;margin:12px auto;font-size:25px;
 }
-
-.island.done{
-  background:linear-gradient(145deg,#c9f3d0,#8bd49b);
-  border-color:#45a65d;
-}
-
-.island.current{
-  outline:4px solid #ffb52e;
-}
-
-.adventure-scene{
-  background:linear-gradient(#bdeaff 0%,#e7f9ff 65%,#b6dc92 65%);
-  border-radius:20px;
-  min-height:150px;
-  display:flex;
-  flex-direction:column;
-  justify-content:center;
-  align-items:center;
-  margin:16px 0;
-  border:3px solid #a5d6e8;
-}
-
-.scene-icon{font-size:65px}
-.scene-text{font-size:18px;font-weight:bold;color:#24566c}
-
-.path-buttons{
-  display:flex;
-  justify-content:center;
-  flex-wrap:wrap;
-  gap:8px;
-}
-
-.path-buttons button{
-  background:#e8f3ff;
-  color:#24566c;
-  border:2px solid #b9d8ef;
-}
-
-.question{
-  font-size:23px;
-  font-weight:bold;
-  margin:20px 0;
-}
-
-.answers{
-  display:grid;
-  grid-template-columns:repeat(2,1fr);
-  gap:10px;
-  max-width:550px;
-  margin:15px auto;
-}
-
-.answers button{
-  background:#eaf4ff;
-  color:#174b6b;
-  border:2px solid #b9d8ef;
-}
-
-.answers button.correct{
-  background:#b9efbd;
-  border-color:#58ae67;
-}
-
-.answers button.wrong{
-  background:#ffc6c6;
-  border-color:#db7777;
-}
-
-#feedback{
-  font-size:19px;
-  font-weight:bold;
-  min-height:30px;
-  margin:15px;
-}
-
-.scene{
-  background:#eaf6ff;
-  border:3px solid #b9d8ef;
-  border-radius:18px;
-  height:190px;
-  max-width:390px;
-  margin:15px auto;
-  position:relative;
-  overflow:hidden;
-}
-
-.scene-ground{
-  position:absolute;
-  bottom:0;
-  height:30px;
-  width:100%;
-  background:#b5dc9b;
-}
-
-.scene-table{
-  position:absolute;
-  left:50%;
-  transform:translateX(-50%);
-  bottom:30px;
-  font-size:75px;
-  line-height:1;
-}
-
-.scene-object{
-  position:absolute;
-  font-size:43px;
-  left:50%;
-  transform:translateX(-50%);
-}
-
-.scene-caption{
-  position:absolute;
-  bottom:5px;
-  left:0;
-  width:100%;
-  font-size:12px;
-  color:#345;
-}
-
-.treasure{font-size:85px}
-
-#finalStars{font-size:34px}
-
-.small-note{color:#657780;font-size:14px}
-
-@media(max-width:550px){
-  body{padding:8px}
-  .panel{padding:14px}
-  .map{gap:6px}
-  .island{min-height:85px;font-size:25px}
-  .island small{font-size:11px}
-  .question{font-size:20px}
-  .answers{grid-template-columns:1fr}
-  button{font-size:15px}
+#feedback{font-weight:bold;min-height:25px;margin-top:12px}
+#restart{display:none}
+@media(max-width:600px){
+ #app{padding:6px}
+ .stat{font-size:14px;padding:7px}
+ #controls button{width:65px;height:58px}
+ #questionText{font-size:20px}
 }
 </style>
 </head>
-
 <body>
-<div class="container">
+<div id="app">
+ <h1>🏴‍☠️ LOV NA BLAGO 💎</h1>
+ <p>Engleski kroz igru!</p>
 
-<h1>🏴‍☠️ Lov na blago</h1>
-<p>🗺️ Kreni u avanturu, riješi zadatke i pronađi skriveno blago!</p>
+ <section id="setup">
+  <h2>Dobro došao, mali gusaru!</h2>
+  <p>Prvo izaberi razred:</p>
+  <div id="grades">
+   <button onclick="chooseGrade(1,this)">1. razred</button>
+   <button onclick="chooseGrade(2,this)">2. razred</button>
+   <button onclick="chooseGrade(3,this)">3. razred</button>
+   <button onclick="chooseGrade(4,this)">4. razred</button>
+  </div>
+  <div id="topicArea" style="display:none">
+   <h2>Izaberi šta želiš vježbati:</h2>
+   <div id="topics"></div>
+  </div>
+  <button id="startBtn" style="display:none" onclick="startGame()">
+   ⚓ ZAPOČNI AVANTURU!
+  </button>
+ </section>
 
-<!-- IZBOR RAZREDA -->
-<div id="gradeScreen" class="panel">
-  <h2>🎓 Izaberi svoj razred</h2>
-  <p>Svaki razred ima svoje zadatke.</p>
-
-  <button class="grade" onclick="chooseGrade(1)">1. razred</button>
-  <button class="grade" onclick="chooseGrade(2)">2. razred</button>
-  <button class="grade" onclick="chooseGrade(3)">3. razred</button>
-  <button class="grade" onclick="chooseGrade(4)">4. razred</button>
+ <section id="gameArea">
+  <div id="hud">
+   <div class="stat">❤️ Životi: <span id="lives">3</span></div>
+   <div class="stat">🪙 Novčići: <span id="coins">0</span></div>
+   <div class="stat">🔑 Ključevi: <span id="keys">0</span></div>
+   <div class="stat">🏴‍☠️ Nivo: <span id="level">1</span></div>
+  </div>
+  <canvas id="game" width="960" height="540"></canvas>
+  <div id="message">Koristi strelice ili A/D za kretanje. SPACE za skok!</div>
+  <div id="controls">
+   <button id="left">⬅️</button>
+   <button class="jump" id="jump">⬆️ SKOK</button>
+   <button id="right">➡️</button>
+  </div>
+  <button id="restart" onclick="location.reload()">🔄 Igraj ponovo</button>
+ </section>
 </div>
 
-<!-- IZBOR KATEGORIJE -->
-<div id="categoryScreen" class="panel hidden">
-  <h2>🧭 Izaberi svoju avanturu</h2>
-  <p id="gradeTitle"></p>
-  <div id="categoryList"></div>
-  <button class="back" onclick="backToGrades()">⬅ Nazad</button>
-</div>
-
-<!-- MAPA -->
-<div id="mapScreen" class="panel hidden">
-  <h2>🗺️ Ostrvo s blagom</h2>
-
-  <div class="stats">
-    <span id="mapCategory"></span><br>
-    ⭐ Bodovi: <span id="score">0</span>
-    &nbsp; | &nbsp;
-    🗝️ Ključevi: <span id="keys">0</span>/6
-  </div>
-
-  <p>Izaberi sljedeću lokaciju na mapi!</p>
-
-  <div class="map" id="map"></div>
-
-  <p class="small-note">
-    Svako ostrvo krije novi zadatak. Riješi ga i osvoji ključ!
-  </p>
-
-  <button class="back" onclick="backToCategories()">⬅ Promijeni kategoriju</button>
-</div>
-
-<!-- AVANTURA -->
-<div id="adventureScreen" class="panel hidden">
-
-  <div class="stats">
-    <span id="adventureCategory"></span><br>
-    ⭐ Bodovi: <span id="gameScore">0</span>
-    &nbsp; | &nbsp;
-    🗝️ Ključevi: <span id="gameKeys">0</span>/6
-  </div>
-
-  <h2 id="locationTitle">🌴 Nova lokacija</h2>
-
-  <div class="adventure-scene">
-    <div class="scene-icon" id="locationIcon">🌴</div>
-    <div class="scene-text" id="locationDescription">Istraži ostrvo!</div>
-  </div>
-
-  <div id="pathArea">
-    <h3>🧭 Gdje želiš krenuti?</h3>
-    <div class="path-buttons">
-      <button onclick="choosePath('forest')">🌳 Šuma</button>
-      <button onclick="choosePath('cave')">⛰️ Pećina</button>
-      <button onclick="choosePath('beach')">🏖️ Plaža</button>
-    </div>
-  </div>
-
-  <div id="questionArea" class="hidden">
-    <div class="question" id="question"></div>
-    <div id="sceneArea"></div>
-    <div class="answers" id="answers"></div>
-    <div id="feedback"></div>
-    <button id="continueButton" class="hidden" onclick="completeIsland()">
-      Nastavi avanturu ➜
-    </button>
-  </div>
-
-  <button class="back" onclick="showMap()">🗺️ Nazad na mapu</button>
-</div>
-
-<!-- ZAVRŠETAK -->
-<div id="finishScreen" class="panel hidden">
-  <div class="treasure">🏴‍☠️💰</div>
-  <h2>Pronašao/la si skriveno blago!</h2>
-  <p id="finalMessage"></p>
-  <h2 id="finalStars"></h2>
-  <p>Čestitamo, pravi si mali gusar engleskog jezika! 🎉</p>
-  <button onclick="backToCategories()">🔄 Nova avantura</button>
-  <button class="back" onclick="backToGrades()">Izaberi drugi razred</button>
-</div>
-
+<div id="questionBox">
+ <div id="questionCard">
+  <h2>🚧 Gusaru, riješi zadatak!</h2>
+  <div id="visual"></div>
+  <div id="questionText"></div>
+  <div id="answers"></div>
+  <div id="feedback"></div>
+ </div>
 </div>
 
 <script>
+const canvas=document.getElementById("game");
+const ctx=canvas.getContext("2d");
 
-/* KATEGORIJE */
+let grade=0,topic="",running=false,paused=false;
+let camera=0,score=0,keys=0,lives=3;
+let player,platforms=[],coins=[],obstacles=[],gates=[];
+let pressed={left:false,right:false};
+let questionIndex=0,questionGate=null;
+let lastTime=0,gameWon=false;
 
-const categoryInfo = {
-  animals:{name:"Životinje",emoji:"🐶"},
-  colours:{name:"Boje",emoji:"🎨"},
-  numbers:{name:"Brojevi",emoji:"🔢"},
-  family:{name:"Porodica",emoji:"👨‍👩‍👧"},
-  school:{name:"Škola",emoji:"🏫"},
-  food:{name:"Hrana",emoji:"🍎"},
-  sentences:{name:"Rečenice i gramatika",emoji:"📝"},
-  prepositions:{name:"IN – ON – UNDER",emoji:"📍"}
+const topicsByGrade={
+ 1:["Boje","Životinje","Brojevi"],
+ 2:["Hrana","Školski pribor","Porodica"],
+ 3:["IN – ON – UNDER","Dijelovi tijela","Odjeća"],
+ 4:["IN – ON – UNDER","Glagoli","Svakodnevne aktivnosti"]
 };
 
-const categoriesByGrade = {
-  1:["animals","colours","numbers","family"],
-  2:["animals","colours","school","family","food"],
-  3:["animals","school","family","food","prepositions"],
-  4:["animals","school","family","food","sentences","prepositions"]
+const questions={
+ "Boje":[
+  ["What colour is the sun?","Yellow","Blue","Green"],
+  ["What colour is grass?","Green","Red","Pink"],
+  ["What colour is the sky?","Blue","Black","Orange"],
+  ["What colour is a strawberry?","Red","White","Purple"]
+ ],
+ "Životinje":[
+  ["Which animal says MEOW?","Cat","Dog","Cow"],
+  ["Which animal can fly?","Bird","Fish","Horse"],
+  ["Which animal lives in water?","Fish","Lion","Rabbit"],
+  ["Which animal is very big?","Elephant","Mouse","Frog"]
+ ],
+ "Brojevi":[
+  ["What number comes after TWO?","THREE","FIVE","ONE"],
+  ["How many fingers are on one hand?","FIVE","TWO","TEN"],
+  ["What number is SEVEN?","7","4","9"]
+ ],
+ "Hrana":[
+  ["What is an apple?","Fruit","Animal","Toy"],
+  ["What do we drink?","Milk","Bread","Cheese"],
+  ["Which one is a vegetable?","Carrot","Cake","Ice cream"]
+ ],
+ "Školski pribor":[
+  ["What do we write with?","Pencil","Chair","Bag"],
+  ["What do we read?","Book","Ruler","Pen"],
+  ["What do we carry to school?","Schoolbag","Apple","Ball"]
+ ],
+ "Porodica":[
+  ["My mother's mother is my...","Grandmother","Sister","Aunt"],
+  ["My father's son is my...","Brother","Grandpa","Mother"],
+  ["My mother's husband is my...","Father","Uncle","Cousin"]
+ ],
+ "Dijelovi tijela":[
+  ["We see with our...","Eyes","Ears","Hands"],
+  ["We hear with our...","Ears","Nose","Feet"],
+  ["We walk with our...","Legs","Arms","Eyes"]
+ ],
+ "Odjeća":[
+  ["We wear shoes on our...","Feet","Hands","Head"],
+  ["We wear a hat on our...","Head","Legs","Arms"],
+  ["What do we wear when it rains?","Raincoat","T-shirt","Shorts"]
+ ],
+ "Glagoli":[
+  ["What does RUN mean?","Trčati","Spavati","Jesti"],
+  ["What does EAT mean?","Jesti","Pjevati","Skakati"],
+  ["What does SLEEP mean?","Spavati","Trčati","Plivati"]
+ ],
+ "Svakodnevne aktivnosti":[
+  ["I brush my...","Teeth","Shoes","Book"],
+  ["I wake up in the...","Morning","Night","Afternoon"],
+  ["I go to bed at...","Night","Morning","Lunch"]
+ ]
 };
 
-/* PITANJA
-   Format:
-   [pitanje, odgovor1, odgovor2, odgovor3, tačan odgovor]
-*/
-
-const questionBank = {
-
-1:{
-animals:[
-["What is this? 🐶","Dog","Cat","Fish",0],
-["What is this? 🐱","Bird","Cat","Horse",1],
-["Which animal says moo?","Cow","Dog","Duck",0],
-["Which animal can fly?","Fish","Bird","Cat",1],
-["What is this? 🐟","Fish","Lion","Rabbit",0],
-["Which animal says woof?","Cat","Dog","Cow",1]
-],
-
-colours:[
-["What colour is the sun? ☀️","Blue","Yellow","Green",1],
-["What colour is grass?","Green","Red","Pink",0],
-["What colour is the sky?","Black","Blue","Brown",1],
-["What colour is a strawberry? 🍓","Red","White","Purple",0],
-["What colour is milk?","Yellow","White","Orange",1],
-["What colour is a carrot? 🥕","Orange","Blue","Pink",0]
-],
-
-numbers:[
-["How many fingers are on one hand?","Five","Two","Ten",0],
-["What number comes after two?","Four","Three","One",1],
-["How do you say 5 in English?","Four","Six","Five",2],
-["What number is TEN?","10","2","7",0],
-["How do you say 1 in English?","Three","One","Eight",1],
-["What number comes before five?","Six","Three","Four",2]
-],
-
-family:[
-["Who is your mother's mother?","Grandma","Sister","Aunt",0],
-["Who is your father's son?","Mother","Brother","Grandma",1],
-["How do you say majka?","Sister","Mother","Father",1],
-["How do you say otac?","Father","Brother","Baby",0],
-["Who is your mother's daughter?","Sister","Grandpa","Uncle",0],
-["How do you say brat?","Brother","Father","Cousin",0]
-]
-},
-
-2:{
-animals:[
-["Which animal has a trunk?","Elephant","Cat","Duck",0],
-["Which animal gives us milk?","Lion","Cow","Tiger",1],
-["Which animal lives in water?","Fish","Horse","Dog",0],
-["What is the plural of cat?","Cates","Cats","Caties",1],
-["Which animal is the king of the jungle?","Lion","Rabbit","Sheep",0],
-["Which animal has long ears?","Rabbit","Cow","Snake",0]
-],
-
-colours:[
-["What colour is an orange?","Purple","Orange","Blue",1],
-["What colour do blue and yellow make?","Green","Pink","Black",0],
-["What colour is chocolate?","Brown","White","Red",0],
-["What colour is a lemon?","Yellow","Grey","Blue",0],
-["What colour is snow?","Green","White","Orange",1],
-["What colour is a tomato?","Red","Purple","Black",0]
-],
-
-school:[
-["What do you write with?","Pencil","Chair","Bag",0],
-["Where do pupils sit?","Table","Chair","Door",1],
-["What do you read?","Book","Ruler","Pen",0],
-["What is škola in English?","School","House","Shop",0],
-["What do you use to cut paper?","Scissors","Pencil","Book",0],
-["Where does a teacher write?","Board","Window","Bag",0]
-],
-
-family:[
-["Who is your father's father?","Grandfather","Brother","Uncle",0],
-["Who is your mother's sister?","Aunt","Cousin","Grandma",0],
-["What is the plural of child?","Childs","Children","Childes",1],
-["How do you say sestra?","Mother","Sister","Aunt",1],
-["Your uncle's child is your...","Cousin","Brother","Grandpa",0],
-["How do you say roditelji?","Parents","Friends","Children",0]
-],
-
-food:[
-["Which fruit is yellow?","Banana","Apple","Grape",0],
-["What do you drink?","Water","Bread","Cheese",0],
-["Which food is made from milk?","Cheese","Carrot","Apple",0],
-["What is hljeb in English?","Bread","Meat","Rice",0],
-["Which is a vegetable?","Carrot","Cake","Juice",0],
-["What is jabuka in English?","Orange","Apple","Pear",1]
-]
-},
-
-3:{
-animals:[
-["What is the plural of mouse?","Mouses","Mice","Mousees",1],
-["A giraffe has a long...","Neck","Tail","Wing",0],
-["Which animal is a reptile?","Snake","Dog","Cow",0],
-["What is the opposite of fast?","Slow","Tall","Big",0],
-["Which animal can swim?","Dolphin","Chicken","Sheep",0],
-["What is the plural of tooth?","Tooths","Teeth","Toothes",1]
-],
-
-school:[
-["Where do you borrow books?","Library","Kitchen","Garden",0],
-["What do you use to measure?","Ruler","Eraser","Bag",0],
-["What is raspored časova in English?","Timetable","Notebook","Classroom",0],
-["What do you do with a dictionary?","Look up words","Draw pictures","Play football",0],
-["What is učionica in English?","Classroom","Bedroom","Bathroom",0],
-["What do you use to erase?","Eraser","Scissors","Ruler",0]
-],
-
-family:[
-["My mother's brother is my...","Uncle","Cousin","Nephew",0],
-["My sister's daughter is my...","Niece","Aunt","Grandma",0],
-["What does parents mean?","Roditelji","Prijatelji","Djeca",0],
-["My father's mother is my...","Grandmother","Aunt","Sister",0],
-["What is the plural of person?","Persons","People","Peoples",1],
-["My aunt's son is my...","Cousin","Brother","Uncle",0]
-],
-
-food:[
-["Which food is sweet?","Honey","Salt","Lemon",0],
-["What is a meal in the morning?","Breakfast","Dinner","Supper",0],
-["Which food is made from flour?","Bread","Milk","Apple",0],
-["What is povrće in English?","Vegetables","Fruit","Meat",0],
-["Which drink comes from oranges?","Orange juice","Tea","Water",0],
-["What is večera in English?","Dinner","Breakfast","Lunch",0]
-],
-
-prepositions:[
-["Where is the book?","IN","ON","UNDER",1,"bookOn"],
-["Where is the cat?","IN","ON","UNDER",0,"catIn"],
-["Where is the ball?","IN","ON","UNDER",2,"ballUnder"],
-["Where is the book?","IN","ON","UNDER",0,"bookIn"],
-["Where is the cat?","IN","ON","UNDER",1,"catOn"],
-["Where is the ball?","IN","ON","UNDER",2,"ballUnder"],
-["Where is the pencil?","IN","ON","UNDER",1,"pencilOn"],
-["Where is the dog?","IN","ON","UNDER",0,"dogIn"]
-]
-},
-
-4:{
-animals:[
-["What is the past tense of go?","Goed","Went","Gone",1],
-["Which animal is a mammal?","Whale","Shark","Trout",0],
-["What is the opposite of dangerous?","Safe","Wild","Strong",0],
-["What is the plural of sheep?","Sheeps","Sheep","Sheepes",1],
-["A baby dog is called a...","Puppy","Kitten","Calf",0],
-["Which animal has feathers?","Eagle","Horse","Frog",0]
-],
-
-school:[
-["What does improve mean?","Poboljšati","Zaboraviti","Zatvoriti",0],
-["What is a subject?","School lesson","School bag","Classroom",0],
-["What is the opposite of difficult?","Easy","Hard","Heavy",0],
-["What do you do before an exam?","Study","Sleep in class","Forget",0],
-["What is homework?","Domaći zadatak","Odmor","Igralište",0],
-["What is a timetable?","Raspored","Učitelj","Udžbenik",0]
-],
-
-family:[
-["My brother's son is my...","Nephew","Niece","Uncle",0],
-["My parents' parents are my...","Grandparents","Cousins","Sisters",0],
-["What does only child mean?","Jedino dijete","Najstarije dijete","Blizanac",0],
-["My mother's husband is my...","Father","Uncle","Brother",0],
-["What is the opposite of married?","Single","Friendly","Young",0],
-["My aunt's daughter is my...","Cousin","Niece","Grandma",0]
-],
-
-food:[
-["What does healthy mean?","Zdrav","Sladak","Skup",0],
-["Which food contains protein?","Eggs","Candy","Soda",0],
-["What is a recipe?","Recept","Račun","Jelovnik",0],
-["What does spicy mean?","Ljuto","Slano","Slatko",0],
-["Which is a dairy product?","Yoghurt","Rice","Apple",0],
-["What is the opposite of fresh?","Stale","New","Clean",0]
-],
-
-sentences:[
-["She ___ to school every day.","go","goes","going",1],
-["They ___ playing football now.","is","am","are",2],
-["Yesterday I ___ a book.","read","reads","reading",0],
-["___ you like apples?","Do","Does","Are",0],
-["He doesn't ___ coffee.","likes","like","liking",1],
-["There ___ two books on the desk.","is","are","am",1],
-["What ___ your name?","are","do","is",2],
-["We ___ English on Mondays.","study","studies","studying",0]
-],
-
-prepositions:[
-["Where are the keys?","IN","ON","UNDER",0,"keysIn"],
-["Where is the clock?","IN","ON","UNDER",1,"clockOn"],
-["Where is the cat?","IN","ON","UNDER",2,"catUnder"],
-["Where are the books?","IN","ON","UNDER",1,"booksOn"],
-["Where are the children?","IN","ON","UNDER",0,"childrenIn"],
-["Where are the shoes?","IN","ON","UNDER",2,"shoesUnder"],
-["Where is the picture?","IN","ON","UNDER",1,"pictureOn"],
-["Where is the fish?","IN","ON","UNDER",0,"fishIn"]
-]
-}
-
-};
-
-/* LOKACIJE NA MAPI */
-
-const locations = [
-  {name:"Zelena šuma",icon:"🌳",description:"Pronađi put kroz tajanstvenu šumu!"},
-  {name:"Mračna pećina",icon:"⛰️",description:"U pećini se krije nešto zanimljivo!"},
-  {name:"Pješčana plaža",icon:"🏖️",description:"Istraži plažu i pronađi tragove!"},
-  {name:"Palmino ostrvo",icon:"🌴",description:"Među palmama se krije novi zadatak!"},
-  {name:"Gusarska luka",icon:"🚢",description:"Pronađi gusarsko blago!"},
-  {name:"Tajna škrinja",icon:"💎",description:"Posljednji korak do velikog blaga!"}
+const prepositionQuestions=[
+ {q:"The book is ___ the box.",a:"IN",opts:["IN","ON","UNDER"],kind:"in"},
+ {q:"The book is ___ the table.",a:"ON",opts:["IN","ON","UNDER"],kind:"on"},
+ {q:"The ball is ___ the table.",a:"UNDER",opts:["IN","ON","UNDER"],kind:"under"},
+ {q:"The apple is ___ the box.",a:"IN",opts:["IN","ON","UNDER"],kind:"in"},
+ {q:"The cat is ___ the chair.",a:"UNDER",opts:["IN","ON","UNDER"],kind:"under"},
+ {q:"The cup is ___ the table.",a:"ON",opts:["IN","ON","UNDER"],kind:"on"}
 ];
 
-const pathOptions = {
-  forest:{icon:"🌳",text:"Ulaziš u gustu šumu..."},
-  cave:{icon:"⛰️",text:"Ulaziš u tajanstvenu pećinu..."},
-  beach:{icon:"🏖️",text:"Istražuješ pješčanu plažu..."}
-};
-
-/* STANJE IGRICE */
-
-let selectedGrade=1;
-let selectedCategory="";
-let questions=[];
-let current=0;
-let score=0;
-let keys=0;
-let answered=false;
-let islandStarted=false;
-
-/* POMOĆNE FUNKCIJE */
-
-function show(id){
-  [
-    "gradeScreen",
-    "categoryScreen",
-    "mapScreen",
-    "adventureScreen",
-    "finishScreen"
-  ].forEach(x=>{
-    document.getElementById(x).classList.add("hidden");
-  });
-
-  document.getElementById(id).classList.remove("hidden");
-}
-
-function shuffle(array){
-  const copy=[...array];
-
-  for(let i=copy.length-1;i>0;i--){
-    const j=Math.floor(Math.random()*(i+1));
-    [copy[i],copy[j]]=[copy[j],copy[i]];
-  }
-
-  return copy;
-}
-
-/* IZBOR RAZREDA */
-
-function chooseGrade(grade){
-  selectedGrade=grade;
-
-  document.getElementById("gradeTitle").textContent=
-    grade+". razred – izaberi temu svoje avanture";
-
-  const list=document.getElementById("categoryList");
-  list.innerHTML="";
-
-  categoriesByGrade[grade].forEach(cat=>{
-    const info=categoryInfo[cat];
-    const btn=document.createElement("button");
-
-    btn.className="category";
-    btn.innerHTML="<span>"+info.emoji+"</span>"+info.name;
-    btn.onclick=()=>startGame(cat);
-
-    list.appendChild(btn);
-  });
-
-  show("categoryScreen");
-}
-
-function backToGrades(){
-  show("gradeScreen");
-}
-
-function backToCategories(){
-  chooseGrade(selectedGrade);
-}
-
-/* POČETAK IGRICE */
-
-function startGame(category){
-  selectedCategory=category;
-
-  questions=shuffle(questionBank[selectedGrade][category]).slice(0,6);
-
-  current=0;
-  score=0;
-  keys=0;
-
-  document.getElementById("mapCategory").textContent=
-    categoryInfo[category].emoji+" "+categoryInfo[category].name;
-
-  updateStats();
-  createMap();
-  show("mapScreen");
-}
-
-/* MAPA */
-
-function createMap(){
-  const map=document.getElementById("map");
-  map.innerHTML="";
-
-  locations.forEach((loc,index)=>{
-    const btn=document.createElement("button");
-
-    btn.className="island";
-
-    if(index===current){
-      btn.classList.add("unlocked","current");
-    }
-
-    if(index<current){
-      btn.classList.add("done");
-    }
-
-    btn.innerHTML=
-      (index<current?"🗝️":index===current?loc.icon:"🔒")+
-      "<small>"+loc.name+"</small>";
-
-    btn.disabled=index>current;
-
-    if(index===current){
-      btn.onclick=()=>openIsland(index);
-    }
-
-    map.appendChild(btn);
-  });
-}
-
-function showMap(){
-  createMap();
-  show("mapScreen");
-}
-
-/* OTVARANJE OSTRVA */
-
-function openIsland(index){
-  if(index!==current)return;
-
-  islandStarted=false;
-
-  const loc=locations[index];
-
-  document.getElementById("locationTitle").textContent=
-    loc.icon+" "+loc.name;
-
-  document.getElementById("locationIcon").textContent=loc.icon;
-  document.getElementById("locationDescription").textContent=
-    loc.description;
-
-  document.getElementById("pathArea").classList.remove("hidden");
-  document.getElementById("questionArea").classList.add("hidden");
-
-  document.getElementById("adventureCategory").textContent=
-    categoryInfo[selectedCategory].emoji+" "+categoryInfo[selectedCategory].name;
-
-  updateStats();
-  show("adventureScreen");
-}
-
-/* IZBOR PUTA */
-
-function choosePath(path){
-  if(islandStarted)return;
-
-  islandStarted=true;
-
-  const option=pathOptions[path];
-
-  document.getElementById("locationIcon").textContent=option.icon;
-  document.getElementById("locationDescription").textContent=option.text;
-
-  document.getElementById("pathArea").classList.add("hidden");
-  document.getElementById("questionArea").classList.remove("hidden");
-
-  showQuestion();
-}
-
-/* ILUSTRACIJE ZA IN ON UNDER */
-
-function renderScene(type){
-
-  const scenes={
-    bookOn:{item:"📘",furniture:"🪑",position:"on"},
-    catIn:{item:"🐱",furniture:"📦",position:"in"},
-    ballUnder:{item:"⚽",furniture:"🪑",position:"under"},
-    bookIn:{item:"📘",furniture:"📦",position:"in"},
-    catOn:{item:"🐱",furniture:"🪑",position:"on"},
-    pencilOn:{item:"✏️",furniture:"🪑",position:"on"},
-    dogIn:{item:"🐶",furniture:"📦",position:"in"},
-    keysIn:{item:"🔑",furniture:"📦",position:"in"},
-    clockOn:{item:"🕒",furniture:"🪑",position:"on"},
-    catUnder:{item:"🐱",furniture:"🪑",position:"under"},
-    booksOn:{item:"📚",furniture:"🪑",position:"on"},
-    childrenIn:{item:"👧",furniture:"🏠",position:"in"},
-    shoesUnder:{item:"👟",furniture:"🪑",position:"under"},
-    pictureOn:{item:"🖼️",furniture:"🪑",position:"on"},
-    fishIn:{item:"🐠",furniture:"🫙",position:"in"}
+function chooseGrade(n,btn){
+ grade=n;
+ document.querySelectorAll("#grades button").forEach(b=>b.classList.remove("selected"));
+ btn.classList.add("selected");
+ document.getElementById("topicArea").style.display="block";
+ document.getElementById("startBtn").style.display="inline-block";
+ document.getElementById("topics").innerHTML="";
+ topicsByGrade[n].forEach(t=>{
+  let b=document.createElement("button");
+  b.textContent=t;
+  b.onclick=()=>{
+   topic=t;
+   document.querySelectorAll("#topics button").forEach(x=>x.classList.remove("selected"));
+   b.classList.add("selected");
   };
+  document.getElementById("topics").appendChild(b);
+ });
+ topic="";
+}
+function startGame(){
+ if(!grade||!topic){alert("Izaberi razred i temu!");return;}
+ document.getElementById("setup").style.display="none";
+ document.getElementById("gameArea").style.display="block";
+ resetGame();
+ running=true;
+ lastTime=performance.now();
+ requestAnimationFrame(loop);
+}
 
-  const s=scenes[type];
-  if(!s)return "";
+function resetGame(){
+ camera=0;score=0;keys=0;lives=3;questionIndex=0;
+ gameWon=false;paused=false;
+ player={x:90,y:350,w:42,h:58,vx:0,vy:0,onGround:false,invincible:0};
+ platforms=[
+  {x:0,y:450,w:700,h:90},
+  {x:760,y:450,w:440,h:90},
+  {x:1260,y:450,w:450,h:90},
+  {x:1770,y:450,w:500,h:90},
+  {x:2320,y:450,w:520,h:90},
+  {x:440,y:355,w:150,h:20},
+  {x:900,y:350,w:140,h:20},
+  {x:1110,y:300,w:140,h:20},
+  {x:1450,y:350,w:150,h:20},
+  {x:1880,y:350,w:150,h:20},
+  {x:2150,y:300,w:140,h:20}
+ ];
+ coins=[];
+ [250,330,480,830,930,1150,1320,1500,1660,1900,2070,2200,2450,2600].forEach((x,i)=>{
+  coins.push({x,y:i%3===0?320:390,taken:false});
+ });
+ obstacles=[
+  {x:610,y:410,w:35,h:40},
+  {x:1030,y:410,w:40,h:40},
+  {x:1600,y:410,w:45,h:40},
+  {x:2010,y:410,w:40,h:40}
+ ];
+ gates=[
+  {x:700,done:false},
+  {x:1200,done:false},
+  {x:1710,done:false},
+  {x:2260,done:false}
+ ];
+ updateHud();
+}
 
-  let itemPosition="";
+function updateHud(){
+ document.getElementById("lives").textContent=lives;
+ document.getElementById("coins").textContent=score;
+ document.getElementById("keys").textContent=keys;
+ document.getElementById("level").textContent=questionIndex+1;
+}
 
-  if(s.position==="on"){
-    itemPosition="bottom:103px";
-  }else if(s.position==="in"){
-    itemPosition="bottom:53px";
-  }else{
-    itemPosition="bottom:32px";
+function drawBackground(){
+ let g=ctx.createLinearGradient(0,0,0,540);
+ g.addColorStop(0,"#6ed7ed");g.addColorStop(1,"#d5f6dc");
+ ctx.fillStyle=g;ctx.fillRect(0,0,960,540);
+ // sun
+ ctx.fillStyle="#ffe36b";ctx.beginPath();ctx.arc(820,85,42,0,Math.PI*2);ctx.fill();
+ // clouds
+ for(let i=0;i<5;i++){
+  let x=((i*250-camera*.25)%1200+1200)%1200;
+  ctx.fillStyle="rgba(255,255,255,.85)";
+  ctx.beginPath();ctx.arc(x,100+i%2*35,22,0,7);
+  ctx.arc(x+25,90+i%2*35,30,0,7);
+  ctx.arc(x+55,105+i%2*35,22,0,7);ctx.fill();
+ }
+ // distant islands
+ for(let i=0;i<6;i++){
+  let x=((i*270-camera*.4)%1300+1300)%1300;
+  ctx.fillStyle="#299a67";ctx.beginPath();
+  ctx.ellipse(x,430,100,75,0,Math.PI,Math.PI*2);ctx.fill();
+  ctx.fillStyle="#76502d";ctx.fillRect(x-4,340,9,85);
+  ctx.strokeStyle="#176b42";ctx.lineWidth=12;
+  ctx.beginPath();ctx.moveTo(x,350);ctx.quadraticCurveTo(x-60,300,x-75,320);
+  ctx.moveTo(x,350);ctx.quadraticCurveTo(x+55,285,x+75,315);ctx.stroke();
+ }
+ // sea
+ ctx.fillStyle="#32b7d1";ctx.fillRect(0,450,960,90);
+ for(let i=0;i<12;i++){
+  let x=((i*100-camera*.8)%1100+1100)%1100;
+  ctx.strokeStyle="#a8f1ef";ctx.lineWidth=3;
+  ctx.beginPath();ctx.moveTo(x,480);ctx.quadraticCurveTo(x+20,470,x+40,480);ctx.stroke();
+ }
+}
+
+function drawPlatforms(){
+ platforms.forEach(p=>{
+  let x=p.x-camera;
+  if(x+p.w<0||x>960)return;
+  ctx.fillStyle="#9a6033";ctx.fillRect(x,p.y,p.w,p.h);
+  ctx.fillStyle="#54b94c";ctx.fillRect(x,p.y,p.w,12);
+  ctx.fillStyle="#c38a4b";
+  for(let j=15;j<p.w;j+=45)ctx.fillRect(x+j,p.y+25,18,8);
+ });
+}
+function drawCoins(){
+ coins.forEach(c=>{
+  if(c.taken)return;
+  let x=c.x-camera;
+  ctx.fillStyle="#ffcf35";ctx.beginPath();ctx.arc(x,c.y,12,0,7);ctx.fill();
+  ctx.strokeStyle="#a86b12";ctx.lineWidth=3;ctx.stroke();
+  ctx.fillStyle="#fff2a8";ctx.font="bold 15px Arial";ctx.fillText("$",x-5,c.y+5);
+ });
+}
+function drawObstacles(){
+ obstacles.forEach(o=>{
+  let x=o.x-camera;
+  ctx.fillStyle="#6c4935";ctx.fillRect(x,o.y,o.w,o.h);
+  ctx.fillStyle="#e8a34c";ctx.fillRect(x+5,o.y+5,o.w-10,8);
+  ctx.font="24px Arial";ctx.fillText("🪵",x-5,o.y+28);
+ });
+}
+function drawGates(){
+ gates.forEach(g=>{
+  if(g.done)return;
+  let x=g.x-camera;
+  ctx.fillStyle="#75421f";ctx.fillRect(x,340,18,110);
+  ctx.fillRect(x+52,340,18,110);
+  ctx.fillStyle="#c68b36";ctx.fillRect(x,340,70,12);
+  ctx.font="25px Arial";ctx.fillText("🔒",x+17,330);
+ });
+}
+function drawPlayer(){
+ let x=player.x-camera,y=player.y;
+ // shadow
+ ctx.fillStyle="#0003";ctx.beginPath();ctx.ellipse(x+21,player.y+player.h,22,5,0,0,7);ctx.fill();
+ // legs
+ ctx.fillStyle="#4a2d1d";ctx.fillRect(x+7,y+43,11,15);ctx.fillRect(x+25,y+43,11,15);
+ // body
+ ctx.fillStyle="#d94a36";ctx.fillRect(x+5,y+20,33,27);
+ ctx.fillStyle="#f2bd87";ctx.beginPath();ctx.arc(x+21,y+15,15,0,7);ctx.fill();
+ // pirate hat
+ ctx.fillStyle="#29232b";ctx.fillRect(x+2,y+2,38,7);
+ ctx.beginPath();ctx.moveTo(x+8,y+4);ctx.lineTo(x+15,y-10);ctx.lineTo(x+29,y-10);ctx.lineTo(x+36,y+4);ctx.fill();
+ ctx.fillStyle="white";ctx.font="12px Arial";ctx.fillText("☠",x+15,y+1);
+ // eye patch
+ ctx.fillStyle="#211b20";ctx.fillRect(x+24,y+13,8,5);
+ ctx.fillStyle="#fff";ctx.fillRect(x+11,y+13,4,4);
+}
+function drawTreasure(){
+ let x=2670-camera;
+ ctx.font="65px Arial";ctx.fillText("🏝️",x-35,390);
+ ctx.font="55px Arial";ctx.fillText("🧰",x,440);
+}
+
+function movePlayer(dt){
+ if(paused||!running)return;
+ let speed=245;
+ player.vx=0;
+ if(pressed.left)player.vx=-speed;
+ if(pressed.right)player.vx=speed;
+ player.x+=player.vx*dt;
+ player.x=Math.max(0,player.x);
+ player.vy+=1250*dt;
+ let oldY=player.y;
+ player.y+=player.vy*dt;
+ player.onGround=false;
+ platforms.forEach(p=>{
+  if(player.x+player.w>p.x&&player.x<p.x+p.w&&
+     oldY+player.h<=p.y+8&&player.y+player.h>=p.y&&player.vy>=0){
+   player.y=p.y-player.h;player.vy=0;player.onGround=true;
   }
-
-  return `
-    <div class="scene">
-      <div class="scene-ground"></div>
-      <div class="scene-table">${s.furniture}</div>
-      <div class="scene-object" style="${itemPosition}">${s.item}</div>
-    </div>
-  `;
-}
-
-/* PRIKAZ PITANJA */
-
-function showQuestion(){
-  answered=false;
-
-  document.getElementById("feedback").textContent="";
-  document.getElementById("continueButton").classList.add("hidden");
-
-  const q=questions[current];
-
-  document.getElementById("question").textContent=q[0];
-
-  document.getElementById("sceneArea").innerHTML=
-    q[5]?renderScene(q[5]):"";
-
-  const answers=document.getElementById("answers");
-  answers.innerHTML="";
-
-  q.slice(1,4).forEach((answer,index)=>{
-    const btn=document.createElement("button");
-
-    btn.textContent=answer;
-    btn.onclick=()=>checkAnswer(index,btn);
-
-    answers.appendChild(btn);
-  });
-}
-
-/* PROVJERA ODGOVORA */
-
-function checkAnswer(choice,button){
-  if(answered)return;
-
-  const q=questions[current];
-  const correct=q[4];
-
-  if(choice===correct){
-    answered=true;
-    score+=10;
-    keys++;
-
-    button.classList.add("correct");
-
-    document.getElementById("feedback").textContent=
-      "🎉 Bravo! Tačan odgovor! Pronašao/la si ključ! 🗝️";
-
-    document.querySelectorAll("#answers button").forEach(b=>{
-      b.disabled=true;
-    });
-
-    document.getElementById("continueButton").classList.remove("hidden");
-
-  }else{
-    button.classList.add("wrong");
-    button.disabled=true;
-
-    document.getElementById("feedback").textContent=
-      "😊 Nije tačno. Pokušaj još jednom!";
+ });
+ // fall into water
+ if(player.y>560){loseLife();}
+ // collect coins
+ coins.forEach(c=>{
+  if(!c.taken&&Math.abs(player.x+20-c.x)<28&&Math.abs(player.y+25-c.y)<35){
+   c.taken=true;score++;updateHud();
   }
-
-  updateStats();
-}
-
-/* STATISTIKA */
-
-function updateStats(){
-  document.getElementById("score").textContent=score;
-  document.getElementById("keys").textContent=keys;
-
-  document.getElementById("gameScore").textContent=score;
-  document.getElementById("gameKeys").textContent=keys;
-}
-
-/* ZAVRŠETAK OSTRVA */
-
-function completeIsland(){
-  current++;
-
-  if(current>=6){
-    finishGame();
-    return;
+ });
+ // obstacles
+ obstacles.forEach(o=>{
+  if(player.x+player.w>o.x&&player.x<o.x+o.w&&
+     player.y+player.h>o.y&&player.y<o.y+o.h&&player.invincible<=0){
+   loseLife();
   }
-
-  updateStats();
-  createMap();
-  show("mapScreen");
-}
-
-/* KRAJ AVANTURE */
-
-function finishGame(){
-  show("finishScreen");
-
-  document.getElementById("finalMessage").textContent=
-    "Osvojio/la si "+score+" bodova i pronašao/la "+keys+" ključeva!";
-
-  let stars="⭐";
-
-  if(keys>=6){
-    stars="⭐⭐⭐";
-  }else if(keys>=4){
-    stars="⭐⭐";
+ });
+ if(player.invincible>0)player.invincible-=dt;
+ // gates trigger automatically
+ gates.forEach((g,i)=>{
+  if(!g.done&&player.x+player.w>g.x-15){
+   showQuestion(g,i);
   }
-
-  document.getElementById("finalStars").textContent=stars;
+ });
+ // camera follows
+ camera=Math.max(0,Math.min(1900,player.x-300));
+ if(player.x>2700&&!gameWon)winGame();
 }
 
+function loseLife(){
+ if(player.invincible>0)return;
+ lives--;updateHud();
+ if(lives<=0){
+  running=false;
+  document.getElementById("message").textContent="Oh ne! Gusaru su nestali svi životi.";
+  document.getElementById("restart").style.display="inline-block";
+  return;
+ }
+ player.x=Math.max(30,player.x-100);
+ player.y=300;player.vy=0;player.invincible=1.5;
+ document.getElementById("message").textContent="Pazi, gusaru! Izgubio si jedan život.";
+}
+
+function showQuestion(gate,index){
+ if(paused||gate.done)return;
+ paused=true;questionGate=gate;
+ let q;
+ if(topic==="IN – ON – UNDER"){
+  q=prepositionQuestions[questionIndex%prepositionQuestions.length];
+ }else{
+  let list=questions[topic];
+  q=list[questionIndex%list.length];
+ }
+ document.getElementById("questionText").textContent=q.q;
+ const visual=document.getElementById("visual");
+ visual.style.display="none";
+ if(q.kind){
+  visual.style.display="block";
+  visual.innerHTML=makePrepositionVisual(q.kind);
+ }
+ const answers=document.getElementById("answers");
+ answers.innerHTML="";
+ document.getElementById("feedback").textContent="";
+ let opts=q.opts.slice().sort(()=>Math.random()-.5);
+ opts.forEach(a=>{
+  let b=document.createElement("button");
+  b.textContent=a;
+  b.onclick=()=>answerQuestion(a,q.a,b);
+  answers.appendChild(b);
+ });
+ document.getElementById("questionBox").style.display="flex";
+}
+function makePrepositionVisual(kind){
+ let book='<span style="font-size:42px">📘</span>';
+ let table='<span style="font-size:48px">🪑</span>';
+ if(kind==="in")return '<div style="font-size:18px">Pogledaj gdje je knjiga:</div><div style="font-size:45px">📦</div>'+book+'<div>IN – unutra</div>';
+ if(kind==="on")return '<div style="font-size:18px">Pogledaj gdje je knjiga:</div><div style="font-size:42px">📘</div>'+table+'<div>ON – na nečemu</div>';
+ return '<div style="font-size:18px">Pogledaj gdje je lopta:</div><div style="font-size:42px">🪑</div><div style="font-size:40px">⚽</div><div>UNDER – ispod</div>';
+}
+function answerQuestion(answer,correct,btn){
+ if(answer===correct){
+  document.getElementById("feedback").textContent="🎉 BRAVO! Tačan odgovor!";
+  document.getElementById("feedback").style.color="green";
+  document.querySelectorAll("#answers button").forEach(b=>b.disabled=true);
+  questionGate.done=true;keys++;questionIndex++;updateHud();
+  document.getElementById("message").textContent="Odlično! Prošao si prepreku i osvojio ključ!";
+  setTimeout(()=>{
+   document.getElementById("questionBox").style.display="none";
+   paused=false;questionGate=null;
+  },1000);
+ }else{
+  document.getElementById("feedback").textContent="Pokušaj ponovo, gusaru! ⚓";
+  document.getElementById("feedback").style.color="#c13b25";
+  lives--;updateHud();
+  if(lives<=0){
+   document.getElementById("feedback").textContent="Nema više života. Pokušaj ponovo!";
+   document.getElementById("answers").innerHTML='<button onclick="location.reload()">🔄 Počni ponovo</button>';
+   running=false;
+  }
+ }
+}
+
+function winGame(){
+ gameWon=true;running=false;paused=true;
+ document.getElementById("questionBox").style.display="flex";
+ document.getElementById("questionCard").innerHTML=
+  '<h2>🏆 ČESTITAMO, GUSARU!</h2>'+
+  '<div style="font-size:75px">💰🏴‍☠️💎</div>'+
+  '<h2>Pronašao si skriveno blago!</h2>'+
+  '<p style="font-size:22px">Sakupio si '+score+' novčića i osvojio '+keys+' ključeva!</p>'+
+  '<p>Odličan posao! Engleski ti ide sjajno!</p>'+
+  '<button onclick="location.reload()">🔄 Igraj ponovo</button>';
+}
+
+function draw(){
+ drawBackground();drawPlatforms();drawCoins();
+ drawObstacles();drawGates();drawTreasure();drawPlayer();
+}
+function loop(time){
+ if(!running)return;
+ let dt=Math.min((time-lastTime)/1000,.035);lastTime=time;
+ movePlayer(dt);draw();
+ requestAnimationFrame(loop);
+}
+
+// Tastatura
+document.addEventListener("keydown",e=>{
+ if(["ArrowLeft","ArrowRight","ArrowUp"," "].includes(e.key))e.preventDefault();
+ if(e.key==="ArrowLeft"||e.key.toLowerCase()==="a")pressed.left=true;
+ if(e.key==="ArrowRight"||e.key.toLowerCase()==="d")pressed.right=true;
+ if((e.key===" "||e.key==="ArrowUp"||e.key.toLowerCase()==="w")&&player&&player.onGround&&!paused){
+  player.vy=-570;player.onGround=false;
+ }
+});
+document.addEventListener("keyup",e=>{
+ if(e.key==="ArrowLeft"||e.key.toLowerCase()==="a")pressed.left=false;
+ if(e.key==="ArrowRight"||e.key.toLowerCase()==="d")pressed.right=false;
+});
+
+// Dugmad za telefon i tablet
+function holdButton(id,direction){
+ const b=document.getElementById(id);
+ b.addEventListener("pointerdown",e=>{e.preventDefault();pressed[direction]=true;});
+ ["pointerup","pointerleave","pointercancel"].forEach(ev=>
+  b.addEventListener(ev,()=>pressed[direction]=false));
+}
+holdButton("left","left");holdButton("right","right");
+document.getElementById("jump").addEventListener("pointerdown",e=>{
+ e.preventDefault();
+ if(player&&player.onGround&&!paused){player.vy=-570;player.onGround=false;}
+});
 </script>
 </body>
 </html>
