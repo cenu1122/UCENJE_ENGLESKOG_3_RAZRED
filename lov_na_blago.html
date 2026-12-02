@@ -4,548 +4,488 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Lov na blago – Engleski kroz igru!</title>
+<title>Lov na blago</title>
 <style>
 *{box-sizing:border-box}
-body{
- margin:0;background:#102b46;color:white;
- font-family:Arial,sans-serif;text-align:center;
-}
-#app{max-width:1000px;margin:auto;padding:12px}
-h1{margin:8px 0;color:#ffdc69;text-shadow:2px 3px #71421c}
-#setup{
- background:linear-gradient(#176b91,#073b5b);
- border:4px solid #e8bd63;border-radius:20px;
- padding:20px;margin:12px auto;max-width:700px;
-}
-h2{color:#ffe18a}
-button{
- border:0;border-radius:12px;padding:12px 18px;
- margin:6px;background:#ffcf56;color:#44290c;
- font-size:17px;font-weight:bold;cursor:pointer;
- box-shadow:0 4px #a66a22;
-}
-button:hover{filter:brightness(1.1);transform:translateY(-1px)}
-button:active{transform:translateY(3px);box-shadow:0 1px #a66a22}
-button.selected{background:#72e6a1;box-shadow:0 4px #26804a}
-#gameArea{display:none}
-#hud{
- display:flex;justify-content:space-between;gap:8px;
- flex-wrap:wrap;margin:8px 0;
-}
-.stat{
- background:#174b65;border:2px solid #e8bd63;
- border-radius:10px;padding:9px 13px;font-weight:bold;
-}
-canvas{
- width:100%;height:auto;display:block;
- border:4px solid #e8bd63;border-radius:14px;
- background:#79d8ef;touch-action:none;
-}
-#message{min-height:25px;color:#ffe18a;font-weight:bold;margin:8px}
-#controls{
- display:flex;justify-content:space-between;align-items:center;
- max-width:500px;margin:10px auto;gap:12px;
-}
-#controls button{
- width:75px;height:62px;font-size:25px;
- background:#f3c45d;touch-action:none;user-select:none;
-}
-#controls .jump{width:125px;background:#72df9b}
-#questionBox{
- display:none;position:fixed;inset:0;z-index:5;
- background:#061b2bd9;align-items:center;justify-content:center;
- padding:15px;
-}
-#questionCard{
- width:min(520px,100%);background:#fff8df;color:#38260e;
- border:5px solid #e8bd63;border-radius:22px;padding:20px;
- box-shadow:0 10px 40px #0008;
-}
-#questionCard h2{color:#8b4b17;margin-top:0}
-#questionText{font-size:23px;font-weight:bold;margin:15px 0}
-#answers{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-#answers button{margin:0;min-height:55px;background:#f4d58b}
-#answers button:disabled{opacity:.7}
-#visual{
- display:none;background:#d7f1ff;border-radius:14px;
- padding:15px;margin:12px auto;font-size:25px;
-}
-#feedback{font-weight:bold;min-height:25px;margin-top:12px}
-#restart{display:none}
-@media(max-width:600px){
- #app{padding:6px}
- .stat{font-size:14px;padding:7px}
- #controls button{width:65px;height:58px}
- #questionText{font-size:20px}
-}
+body{margin:0;font-family:Arial;background:#79d9e5;color:#17324a;overflow:hidden}
+canvas{display:block;width:100vw;height:100vh}
+.panel{position:fixed;inset:0;background:#174b73dd;display:flex;align-items:center;justify-content:center;padding:15px}
+.card{background:#fff8df;border:5px solid #9b5c2d;border-radius:22px;padding:24px;text-align:center;width:min(520px,95%);max-height:95vh;overflow:auto;box-shadow:0 9px 0 #693d25}
+h1{font-size:42px;color:#8a431f;margin:8px}
+button,select{font-size:17px;padding:12px;border:0;border-radius:12px;font-weight:bold;cursor:pointer}
+button{background:#ffbd38;color:#55300f;margin:5px}
+button:active{transform:translateY(2px)}
+.choices{display:flex;justify-content:center;flex-wrap:wrap}
+.choices button{background:#d5edf0}
+.selected{outline:4px solid #55aeb1}
+.hidden{display:none!important}
+#hud{position:fixed;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;pointer-events:none}
+.pill{background:#fff8df;border:2px solid #a9642e;border-radius:30px;padding:8px;font-weight:bold}
+#hint{position:fixed;top:58px;left:50%;transform:translateX(-50%);background:#17324a;color:white;padding:8px;border-radius:10px}
+.answers{display:flex;flex-wrap:wrap;justify-content:center}
+.answers button{background:white;border:2px solid #e5b45c}
+#feedback{font-weight:bold;min-height:25px}
+#touch{position:fixed;bottom:15px;left:15px;right:15px;display:flex;justify-content:space-between}
+.touchbtn{font-size:25px;width:60px;height:55px;background:#fff2cd;border:2px solid #a9642e;touch-action:none}
 </style>
 </head>
 <body>
-<div id="app">
- <h1>🏴‍☠️ LOV NA BLAGO 💎</h1>
- <p>Engleski kroz igru!</p>
 
- <section id="setup">
-  <h2>Dobro došao, mali gusaru!</h2>
-  <p>Prvo izaberi razred:</p>
-  <div id="grades">
-   <button onclick="chooseGrade(1,this)">1. razred</button>
-   <button onclick="chooseGrade(2,this)">2. razred</button>
-   <button onclick="chooseGrade(3,this)">3. razred</button>
-   <button onclick="chooseGrade(4,this)">4. razred</button>
-  </div>
-  <div id="topicArea" style="display:none">
-   <h2>Izaberi šta želiš vježbati:</h2>
-   <div id="topics"></div>
-  </div>
-  <button id="startBtn" style="display:none" onclick="startGame()">
-   ⚓ ZAPOČNI AVANTURU!
-  </button>
- </section>
+<canvas id="game"></canvas>
 
- <section id="gameArea">
-  <div id="hud">
-   <div class="stat">❤️ Životi: <span id="lives">3</span></div>
-   <div class="stat">🪙 Novčići: <span id="coins">0</span></div>
-   <div class="stat">🔑 Ključevi: <span id="keys">0</span></div>
-   <div class="stat">🏴‍☠️ Nivo: <span id="level">1</span></div>
-  </div>
-  <canvas id="game" width="960" height="540"></canvas>
-  <div id="message">Koristi strelice ili A/D za kretanje. SPACE za skok!</div>
-  <div id="controls">
-   <button id="left">⬅️</button>
-   <button class="jump" id="jump">⬆️ SKOK</button>
-   <button id="right">➡️</button>
-  </div>
-  <button id="restart" onclick="location.reload()">🔄 Igraj ponovo</button>
- </section>
+<div id="hud" class="hidden">
+ <span class="pill" id="coins">🪙 0</span>
+ <span class="pill" id="lives">❤️❤️❤️</span>
+ <span class="pill">🏴‍☠️ Lov na blago</span>
+</div>
+<div id="hint" class="hidden">← → kretanje · SPACE / ↑ skok</div>
+<div id="touch" class="hidden">
+ <div>
+  <button class="touchbtn" id="left">◀</button>
+  <button class="touchbtn" id="right">▶</button>
+ </div>
+ <button class="touchbtn" id="jump">⬆</button>
 </div>
 
-<div id="questionBox">
- <div id="questionCard">
-  <h2>🚧 Gusaru, riješi zadatak!</h2>
-  <div id="visual"></div>
-  <div id="questionText"></div>
-  <div id="answers"></div>
+<div class="panel" id="start">
+ <div class="card">
+  <div style="font-size:55px">🏴‍☠️🗺️💎</div>
+  <h1>Lov na blago</h1>
+  <p><b>Trči, skači, skupljaj zlatnike i otključaj gusarske kapije!</b></p>
+  <p>Razred:
+   <select id="grade">
+    <option value="1">1. razred</option>
+    <option value="2">2. razred</option>
+    <option value="3" selected>3. razred</option>
+    <option value="4">4. razred</option>
+   </select>
+  </p>
+  <b>Izaberi predmet:</b>
+  <div class="choices" id="topics">
+   <button class="selected" data-topic="english">🇬🇧 Engleski</button>
+   <button data-topic="math">➕ Matematika</button>
+   <button data-topic="general">🌍 Opšte znanje</button>
+  </div>
+  <button id="startBtn">KRENI U AVANTURU! 🚀</button>
+  <p>Računar: strelice ili A/D + SPACE.</p>
+  <p>Telefon: koristi dugmad na ekranu.</p>
+ </div>
+</div>
+
+<div class="panel hidden" id="quiz">
+ <div class="card">
+  <div style="font-size:42px">🚧🔐</div>
+  <h2>Gusarska kapija!</h2>
+  <div id="qtext" style="font-size:22px;font-weight:bold"></div>
+  <div id="answers" class="answers"></div>
   <div id="feedback"></div>
+  <button id="continue" class="hidden">NASTAVI! ⚓</button>
+ </div>
+</div>
+
+<div class="panel hidden" id="finish">
+ <div class="card">
+  <div style="font-size:60px">🏆💰🏝️</div>
+  <h1 id="finishTitle">Blago je tvoje!</h1>
+  <p id="finishText"></p>
+  <button id="again">IGRAJ PONOVO</button>
  </div>
 </div>
 
 <script>
-const canvas=document.getElementById("game");
-const ctx=canvas.getContext("2d");
-
-let grade=0,topic="",running=false,paused=false;
-let camera=0,score=0,keys=0,lives=3;
-let player,platforms=[],coins=[],obstacles=[],gates=[];
-let pressed={left:false,right:false};
-let questionIndex=0,questionGate=null;
-let lastTime=0,gameWon=false;
-
-const topicsByGrade={
- 1:["Boje","Životinje","Brojevi"],
- 2:["Hrana","Školski pribor","Porodica"],
- 3:["IN – ON – UNDER","Dijelovi tijela","Odjeća"],
- 4:["IN – ON – UNDER","Glagoli","Svakodnevne aktivnosti"]
-};
+(()=>{
+const $=id=>document.getElementById(id);
+const canvas=$('game'),ctx=canvas.getContext('2d');
+let W,H,dpr,topic='english',grade=3;
+let player,platforms=[],coins=[],gates=[],camera=0;
+let score=0,lives=3,paused=false,running=false;
+let keys={},last=0,world=2600;
 
 const questions={
- "Boje":[
-  ["What colour is the sun?","Yellow","Blue","Green"],
-  ["What colour is grass?","Green","Red","Pink"],
-  ["What colour is the sky?","Blue","Black","Orange"],
-  ["What colour is a strawberry?","Red","White","Purple"]
- ],
- "Životinje":[
-  ["Which animal says MEOW?","Cat","Dog","Cow"],
-  ["Which animal can fly?","Bird","Fish","Horse"],
-  ["Which animal lives in water?","Fish","Lion","Rabbit"],
-  ["Which animal is very big?","Elephant","Mouse","Frog"]
- ],
- "Brojevi":[
-  ["What number comes after TWO?","THREE","FIVE","ONE"],
-  ["How many fingers are on one hand?","FIVE","TWO","TEN"],
-  ["What number is SEVEN?","7","4","9"]
- ],
- "Hrana":[
-  ["What is an apple?","Fruit","Animal","Toy"],
-  ["What do we drink?","Milk","Bread","Cheese"],
-  ["Which one is a vegetable?","Carrot","Cake","Ice cream"]
- ],
- "Školski pribor":[
-  ["What do we write with?","Pencil","Chair","Bag"],
-  ["What do we read?","Book","Ruler","Pen"],
-  ["What do we carry to school?","Schoolbag","Apple","Ball"]
- ],
- "Porodica":[
-  ["My mother's mother is my...","Grandmother","Sister","Aunt"],
-  ["My father's son is my...","Brother","Grandpa","Mother"],
-  ["My mother's husband is my...","Father","Uncle","Cousin"]
- ],
- "Dijelovi tijela":[
-  ["We see with our...","Eyes","Ears","Hands"],
-  ["We hear with our...","Ears","Nose","Feet"],
-  ["We walk with our...","Legs","Arms","Eyes"]
- ],
- "Odjeća":[
-  ["We wear shoes on our...","Feet","Hands","Head"],
-  ["We wear a hat on our...","Head","Legs","Arms"],
-  ["What do we wear when it rains?","Raincoat","T-shirt","Shorts"]
- ],
- "Glagoli":[
-  ["What does RUN mean?","Trčati","Spavati","Jesti"],
-  ["What does EAT mean?","Jesti","Pjevati","Skakati"],
-  ["What does SLEEP mean?","Spavati","Trčati","Plivati"]
- ],
- "Svakodnevne aktivnosti":[
-  ["I brush my...","Teeth","Shoes","Book"],
-  ["I wake up in the...","Morning","Night","Afternoon"],
-  ["I go to bed at...","Night","Morning","Lunch"]
- ]
+english:{
+1:[
+['What is “mačka”?',['cat','dog','sun'],'cat'],
+['What colour is grass?',['blue','green','red'],'green'],
+['What is “pas”?',['dog','bird','fish'],'dog']],
+2:[
+['I ___ happy.',['am','is','are'],'am'],
+['What is “knjiga”?',['book','pen','chair'],'book'],
+['Opposite of “big”?',['small','long','tall'],'small']],
+3:[
+['She ___ a student.',['is','are','am'],'is'],
+['Plural of “box”?',['boxs','boxes','boxies'],'boxes'],
+['“Under” means…',['ispod','iznad','pored'],'ispod']],
+4:[
+['They ___ playing.',['is','am','are'],'are'],
+['Past tense of “go”?',['goed','went','goes'],'went'],
+['“Between” means…',['između','iza','ispred'],'između']]
+},
+math:{
+1:[
+['Koliko je 3 + 2?',['4','5','6'],'5'],
+['Koliko je 7 − 4?',['2','3','4'],'3'],
+['Broj poslije 9?',['8','10','11'],'10']],
+2:[
+['Koliko je 8 + 7?',['14','15','16'],'15'],
+['Koliko je 18 − 9?',['8','9','10'],'9'],
+['Koliko je 5 × 2?',['7','10','12'],'10']],
+3:[
+['Koliko je 6 × 4?',['20','24','28'],'24'],
+['Koliko je 36 ÷ 6?',['5','6','7'],'6'],
+['Koliko je 125 + 25?',['140','150','160'],'150']],
+4:[
+['Koliko je 7 × 8?',['54','56','64'],'56'],
+['Koliko je 144 ÷ 12?',['10','12','14'],'12'],
+['Koliko je 250 − 75?',['175','185','200'],'175']]
+},
+general:{
+1:[
+['Koliko nogu ima pas?',['2','4','6'],'4'],
+['Poslije zime dolazi…',['ljeto','proljeće','jesen'],'proljeće'],
+['Čime vidimo?',['očima','ušima','rukama'],'očima']],
+2:[
+['Koja životinja daje mlijeko?',['krava','vuk','lisica'],'krava'],
+['Koliko dana ima sedmica?',['5','7','10'],'7'],
+['Na kojoj planeti živimo?',['Mars','Zemlja','Venera'],'Zemlja']],
+3:[
+['Glavni grad BiH?',['Mostar','Sarajevo','Banja Luka'],'Sarajevo'],
+['Koji organ pumpa krv?',['pluća','srce','želudac'],'srce'],
+['Voda se ledi na…',['0°C','20°C','100°C'],'0°C']],
+4:[
+['Najveći okean?',['Atlantski','Indijski','Tihi'],'Tihi'],
+['Koliko kontinenata ima?',['5','6','7'],'7'],
+['Zvijezda najbliža Zemlji?',['Sunce','Sirius','Polaris'],'Sunce']]
+}
 };
 
-const prepositionQuestions=[
- {q:"The book is ___ the box.",a:"IN",opts:["IN","ON","UNDER"],kind:"in"},
- {q:"The book is ___ the table.",a:"ON",opts:["IN","ON","UNDER"],kind:"on"},
- {q:"The ball is ___ the table.",a:"UNDER",opts:["IN","ON","UNDER"],kind:"under"},
- {q:"The apple is ___ the box.",a:"IN",opts:["IN","ON","UNDER"],kind:"in"},
- {q:"The cat is ___ the chair.",a:"UNDER",opts:["IN","ON","UNDER"],kind:"under"},
- {q:"The cup is ___ the table.",a:"ON",opts:["IN","ON","UNDER"],kind:"on"}
-];
-
-function chooseGrade(n,btn){
- grade=n;
- document.querySelectorAll("#grades button").forEach(b=>b.classList.remove("selected"));
- btn.classList.add("selected");
- document.getElementById("topicArea").style.display="block";
- document.getElementById("startBtn").style.display="inline-block";
- document.getElementById("topics").innerHTML="";
- topicsByGrade[n].forEach(t=>{
-  let b=document.createElement("button");
-  b.textContent=t;
-  b.onclick=()=>{
-   topic=t;
-   document.querySelectorAll("#topics button").forEach(x=>x.classList.remove("selected"));
-   b.classList.add("selected");
-  };
-  document.getElementById("topics").appendChild(b);
- });
- topic="";
+function resize(){
+ dpr=Math.min(devicePixelRatio||1,2);
+ W=innerWidth;H=innerHeight;
+ canvas.width=W*dpr;canvas.height=H*dpr;
+ canvas.style.width=W+'px';canvas.style.height=H+'px';
+ ctx.setTransform(dpr,0,0,dpr,0,0);
 }
-function startGame(){
- if(!grade||!topic){alert("Izaberi razred i temu!");return;}
- document.getElementById("setup").style.display="none";
- document.getElementById("gameArea").style.display="block";
- resetGame();
- running=true;
- lastTime=performance.now();
+addEventListener('resize',resize);resize();
+
+function ground(){return H-88}
+
+function setup(){
+ world=2600;
+ let y=ground();
+
+ platforms=[
+ {x:0,y,w:460},
+ {x:530,y,w:390},
+ {x:1000,y,w:430},
+ {x:1510,y,w:420},
+ {x:2010,y,w:590},
+ {x:300,y:y-105,w:120},
+ {x:700,y:y-80,w:130},
+ {x:1160,y:y-115,w:130},
+ {x:1660,y:y-85,w:130},
+ {x:2180,y:y-110,w:150}
+ ];
+
+ coins=[];
+ for(let x=150;x<world-80;x+=125){
+  coins.push({
+   x,
+   y:y-48-(Math.floor(x/125)%3)*34,
+   taken:false
+  });
+ }
+
+ gates=[
+ {x:850,open:false},
+ {x:1450,open:false},
+ {x:2030,open:false}
+ ];
+
+ player={
+  x:55,y:y-55,w:36,h:50,
+  vx:0,vy:0,ground:false,inv:0
+ };
+
+ camera=0;score=0;lives=3;hud();
+}
+
+function hud(){
+ $('coins').textContent='🪙 '+score;
+ $('lives').textContent='❤️'.repeat(lives)+'🖤'.repeat(3-lives);
+}
+
+$('topics').onclick=e=>{
+ let b=e.target.closest('button[data-topic]');
+ if(!b)return;
+ topic=b.dataset.topic;
+ [...$('topics').children].forEach(x=>
+  x.classList.toggle('selected',x===b)
+ );
+};
+
+$('startBtn').onclick=begin;
+$('again').onclick=()=>{
+ $('start').classList.remove('hidden');
+ $('finish').classList.add('hidden');
+};
+
+function begin(){
+ grade=+$('grade').value;
+ setup();
+ running=true;paused=false;
+ $('start').classList.add('hidden');
+ $('finish').classList.add('hidden');
+ ['hud','hint','touch'].forEach(id=>$ (id).classList.remove('hidden'));
+ last=performance.now();
  requestAnimationFrame(loop);
 }
 
-function resetGame(){
- camera=0;score=0;keys=0;lives=3;questionIndex=0;
- gameWon=false;paused=false;
- player={x:90,y:350,w:42,h:58,vx:0,vy:0,onGround:false,invincible:0};
- platforms=[
-  {x:0,y:450,w:700,h:90},
-  {x:760,y:450,w:440,h:90},
-  {x:1260,y:450,w:450,h:90},
-  {x:1770,y:450,w:500,h:90},
-  {x:2320,y:450,w:520,h:90},
-  {x:440,y:355,w:150,h:20},
-  {x:900,y:350,w:140,h:20},
-  {x:1110,y:300,w:140,h:20},
-  {x:1450,y:350,w:150,h:20},
-  {x:1880,y:350,w:150,h:20},
-  {x:2150,y:300,w:140,h:20}
+function quiz(g){
+ paused=true;
+ let q=questions[topic][grade][
+  Math.floor(Math.random()*questions[topic][grade].length)
  ];
- coins=[];
- [250,330,480,830,930,1150,1320,1500,1660,1900,2070,2200,2450,2600].forEach((x,i)=>{
-  coins.push({x,y:i%3===0?320:390,taken:false});
- });
- obstacles=[
-  {x:610,y:410,w:35,h:40},
-  {x:1030,y:410,w:40,h:40},
-  {x:1600,y:410,w:45,h:40},
-  {x:2010,y:410,w:40,h:40}
- ];
- gates=[
-  {x:700,done:false},
-  {x:1200,done:false},
-  {x:1710,done:false},
-  {x:2260,done:false}
- ];
- updateHud();
-}
+ $('qtext').textContent=q[0];
+ $('answers').innerHTML='';
+ $('feedback').textContent='';
+ $('continue').classList.add('hidden');
+ $('continue').textContent='NASTAVI! ⚓';
 
-function updateHud(){
- document.getElementById("lives").textContent=lives;
- document.getElementById("coins").textContent=score;
- document.getElementById("keys").textContent=keys;
- document.getElementById("level").textContent=questionIndex+1;
-}
+ $('continue').onclick=()=>{
+  $('quiz').classList.add('hidden');
+  paused=false;
+ };
 
-function drawBackground(){
- let g=ctx.createLinearGradient(0,0,0,540);
- g.addColorStop(0,"#6ed7ed");g.addColorStop(1,"#d5f6dc");
- ctx.fillStyle=g;ctx.fillRect(0,0,960,540);
- // sun
- ctx.fillStyle="#ffe36b";ctx.beginPath();ctx.arc(820,85,42,0,Math.PI*2);ctx.fill();
- // clouds
- for(let i=0;i<5;i++){
-  let x=((i*250-camera*.25)%1200+1200)%1200;
-  ctx.fillStyle="rgba(255,255,255,.85)";
-  ctx.beginPath();ctx.arc(x,100+i%2*35,22,0,7);
-  ctx.arc(x+25,90+i%2*35,30,0,7);
-  ctx.arc(x+55,105+i%2*35,22,0,7);ctx.fill();
- }
- // distant islands
- for(let i=0;i<6;i++){
-  let x=((i*270-camera*.4)%1300+1300)%1300;
-  ctx.fillStyle="#299a67";ctx.beginPath();
-  ctx.ellipse(x,430,100,75,0,Math.PI,Math.PI*2);ctx.fill();
-  ctx.fillStyle="#76502d";ctx.fillRect(x-4,340,9,85);
-  ctx.strokeStyle="#176b42";ctx.lineWidth=12;
-  ctx.beginPath();ctx.moveTo(x,350);ctx.quadraticCurveTo(x-60,300,x-75,320);
-  ctx.moveTo(x,350);ctx.quadraticCurveTo(x+55,285,x+75,315);ctx.stroke();
- }
- // sea
- ctx.fillStyle="#32b7d1";ctx.fillRect(0,450,960,90);
- for(let i=0;i<12;i++){
-  let x=((i*100-camera*.8)%1100+1100)%1100;
-  ctx.strokeStyle="#a8f1ef";ctx.lineWidth=3;
-  ctx.beginPath();ctx.moveTo(x,480);ctx.quadraticCurveTo(x+20,470,x+40,480);ctx.stroke();
- }
-}
-
-function drawPlatforms(){
- platforms.forEach(p=>{
-  let x=p.x-camera;
-  if(x+p.w<0||x>960)return;
-  ctx.fillStyle="#9a6033";ctx.fillRect(x,p.y,p.w,p.h);
-  ctx.fillStyle="#54b94c";ctx.fillRect(x,p.y,p.w,12);
-  ctx.fillStyle="#c38a4b";
-  for(let j=15;j<p.w;j+=45)ctx.fillRect(x+j,p.y+25,18,8);
- });
-}
-function drawCoins(){
- coins.forEach(c=>{
-  if(c.taken)return;
-  let x=c.x-camera;
-  ctx.fillStyle="#ffcf35";ctx.beginPath();ctx.arc(x,c.y,12,0,7);ctx.fill();
-  ctx.strokeStyle="#a86b12";ctx.lineWidth=3;ctx.stroke();
-  ctx.fillStyle="#fff2a8";ctx.font="bold 15px Arial";ctx.fillText("$",x-5,c.y+5);
- });
-}
-function drawObstacles(){
- obstacles.forEach(o=>{
-  let x=o.x-camera;
-  ctx.fillStyle="#6c4935";ctx.fillRect(x,o.y,o.w,o.h);
-  ctx.fillStyle="#e8a34c";ctx.fillRect(x+5,o.y+5,o.w-10,8);
-  ctx.font="24px Arial";ctx.fillText("🪵",x-5,o.y+28);
- });
-}
-function drawGates(){
- gates.forEach(g=>{
-  if(g.done)return;
-  let x=g.x-camera;
-  ctx.fillStyle="#75421f";ctx.fillRect(x,340,18,110);
-  ctx.fillRect(x+52,340,18,110);
-  ctx.fillStyle="#c68b36";ctx.fillRect(x,340,70,12);
-  ctx.font="25px Arial";ctx.fillText("🔒",x+17,330);
- });
-}
-function drawPlayer(){
- let x=player.x-camera,y=player.y;
- // shadow
- ctx.fillStyle="#0003";ctx.beginPath();ctx.ellipse(x+21,player.y+player.h,22,5,0,0,7);ctx.fill();
- // legs
- ctx.fillStyle="#4a2d1d";ctx.fillRect(x+7,y+43,11,15);ctx.fillRect(x+25,y+43,11,15);
- // body
- ctx.fillStyle="#d94a36";ctx.fillRect(x+5,y+20,33,27);
- ctx.fillStyle="#f2bd87";ctx.beginPath();ctx.arc(x+21,y+15,15,0,7);ctx.fill();
- // pirate hat
- ctx.fillStyle="#29232b";ctx.fillRect(x+2,y+2,38,7);
- ctx.beginPath();ctx.moveTo(x+8,y+4);ctx.lineTo(x+15,y-10);ctx.lineTo(x+29,y-10);ctx.lineTo(x+36,y+4);ctx.fill();
- ctx.fillStyle="white";ctx.font="12px Arial";ctx.fillText("☠",x+15,y+1);
- // eye patch
- ctx.fillStyle="#211b20";ctx.fillRect(x+24,y+13,8,5);
- ctx.fillStyle="#fff";ctx.fillRect(x+11,y+13,4,4);
-}
-function drawTreasure(){
- let x=2670-camera;
- ctx.font="65px Arial";ctx.fillText("🏝️",x-35,390);
- ctx.font="55px Arial";ctx.fillText("🧰",x,440);
-}
-
-function movePlayer(dt){
- if(paused||!running)return;
- let speed=245;
- player.vx=0;
- if(pressed.left)player.vx=-speed;
- if(pressed.right)player.vx=speed;
- player.x+=player.vx*dt;
- player.x=Math.max(0,player.x);
- player.vy+=1250*dt;
- let oldY=player.y;
- player.y+=player.vy*dt;
- player.onGround=false;
- platforms.forEach(p=>{
-  if(player.x+player.w>p.x&&player.x<p.x+p.w&&
-     oldY+player.h<=p.y+8&&player.y+player.h>=p.y&&player.vy>=0){
-   player.y=p.y-player.h;player.vy=0;player.onGround=true;
-  }
- });
- // fall into water
- if(player.y>560){loseLife();}
- // collect coins
- coins.forEach(c=>{
-  if(!c.taken&&Math.abs(player.x+20-c.x)<28&&Math.abs(player.y+25-c.y)<35){
-   c.taken=true;score++;updateHud();
-  }
- });
- // obstacles
- obstacles.forEach(o=>{
-  if(player.x+player.w>o.x&&player.x<o.x+o.w&&
-     player.y+player.h>o.y&&player.y<o.y+o.h&&player.invincible<=0){
-   loseLife();
-  }
- });
- if(player.invincible>0)player.invincible-=dt;
- // gates trigger automatically
- gates.forEach((g,i)=>{
-  if(!g.done&&player.x+player.w>g.x-15){
-   showQuestion(g,i);
-  }
- });
- // camera follows
- camera=Math.max(0,Math.min(1900,player.x-300));
- if(player.x>2700&&!gameWon)winGame();
-}
-
-function loseLife(){
- if(player.invincible>0)return;
- lives--;updateHud();
- if(lives<=0){
-  running=false;
-  document.getElementById("message").textContent="Oh ne! Gusaru su nestali svi životi.";
-  document.getElementById("restart").style.display="inline-block";
-  return;
- }
- player.x=Math.max(30,player.x-100);
- player.y=300;player.vy=0;player.invincible=1.5;
- document.getElementById("message").textContent="Pazi, gusaru! Izgubio si jedan život.";
-}
-
-function showQuestion(gate,index){
- if(paused||gate.done)return;
- paused=true;questionGate=gate;
- let q;
- if(topic==="IN – ON – UNDER"){
-  q=prepositionQuestions[questionIndex%prepositionQuestions.length];
- }else{
-  let list=questions[topic];
-  q=list[questionIndex%list.length];
- }
- document.getElementById("questionText").textContent=q.q;
- const visual=document.getElementById("visual");
- visual.style.display="none";
- if(q.kind){
-  visual.style.display="block";
-  visual.innerHTML=makePrepositionVisual(q.kind);
- }
- const answers=document.getElementById("answers");
- answers.innerHTML="";
- document.getElementById("feedback").textContent="";
- let opts=q.opts.slice().sort(()=>Math.random()-.5);
- opts.forEach(a=>{
-  let b=document.createElement("button");
+ q[1].forEach(a=>{
+  let b=document.createElement('button');
   b.textContent=a;
-  b.onclick=()=>answerQuestion(a,q.a,b);
-  answers.appendChild(b);
+  b.onclick=()=>{
+   if(a===q[2]){
+    [...$('answers').children].forEach(x=>x.disabled=true);
+    $('feedback').textContent='✨ Tačno! Kapija je otključana!';
+    $('feedback').style.color='green';
+    g.open=true;
+    $('continue').classList.remove('hidden');
+   }else{
+    lives=Math.max(0,lives-1);
+    hud();
+    $('feedback').textContent=lives?
+     'Nije tačno — izgubio/la si život. Pokušaj ponovo!':
+     'Nema više života. Pokušaj ponovo!';
+    $('feedback').style.color='red';
+
+    if(!lives){
+     $('continue').textContent='POČNI PONOVO';
+     $('continue').classList.remove('hidden');
+     $('continue').onclick=()=>{
+      $('quiz').classList.add('hidden');
+      begin();
+     };
+    }
+   }
+  };
+  $('answers').appendChild(b);
  });
- document.getElementById("questionBox").style.display="flex";
-}
-function makePrepositionVisual(kind){
- let book='<span style="font-size:42px">📘</span>';
- let table='<span style="font-size:48px">🪑</span>';
- if(kind==="in")return '<div style="font-size:18px">Pogledaj gdje je knjiga:</div><div style="font-size:45px">📦</div>'+book+'<div>IN – unutra</div>';
- if(kind==="on")return '<div style="font-size:18px">Pogledaj gdje je knjiga:</div><div style="font-size:42px">📘</div>'+table+'<div>ON – na nečemu</div>';
- return '<div style="font-size:18px">Pogledaj gdje je lopta:</div><div style="font-size:42px">🪑</div><div style="font-size:40px">⚽</div><div>UNDER – ispod</div>';
-}
-function answerQuestion(answer,correct,btn){
- if(answer===correct){
-  document.getElementById("feedback").textContent="🎉 BRAVO! Tačan odgovor!";
-  document.getElementById("feedback").style.color="green";
-  document.querySelectorAll("#answers button").forEach(b=>b.disabled=true);
-  questionGate.done=true;keys++;questionIndex++;updateHud();
-  document.getElementById("message").textContent="Odlično! Prošao si prepreku i osvojio ključ!";
-  setTimeout(()=>{
-   document.getElementById("questionBox").style.display="none";
-   paused=false;questionGate=null;
-  },1000);
- }else{
-  document.getElementById("feedback").textContent="Pokušaj ponovo, gusaru! ⚓";
-  document.getElementById("feedback").style.color="#c13b25";
-  lives--;updateHud();
-  if(lives<=0){
-   document.getElementById("feedback").textContent="Nema više života. Pokušaj ponovo!";
-   document.getElementById("answers").innerHTML='<button onclick="location.reload()">🔄 Počni ponovo</button>';
-   running=false;
-  }
- }
+ $('quiz').classList.remove('hidden');
 }
 
-function winGame(){
- gameWon=true;running=false;paused=true;
- document.getElementById("questionBox").style.display="flex";
- document.getElementById("questionCard").innerHTML=
-  '<h2>🏆 ČESTITAMO, GUSARU!</h2>'+
-  '<div style="font-size:75px">💰🏴‍☠️💎</div>'+
-  '<h2>Pronašao si skriveno blago!</h2>'+
-  '<p style="font-size:22px">Sakupio si '+score+' novčića i osvojio '+keys+' ključeva!</p>'+
-  '<p>Odličan posao! Engleski ti ide sjajno!</p>'+
-  '<button onclick="location.reload()">🔄 Igraj ponovo</button>';
+function finish(win){
+ running=false;
+ ['hud','hint','touch'].forEach(id=>$ (id).classList.add('hidden'));
+ $('finishTitle').textContent=win?
+  'Blago je tvoje!':'Pokušaj ponovo, kapetane!';
+ $('finishText').textContent=win?
+  'Pronašao/la si blago i sakupio/la '+score+' zlatnika!':
+  'Sakupio/la si '+score+' zlatnika. Pokušaj ponovo!';
+ $('finish').classList.remove('hidden');
+}
+
+function hurt(){
+ if(player.inv>0)return;
+ lives--;
+ player.inv=1.3;
+ player.vy=-5;
+ hud();
+ if(lives<=0)finish(false);
 }
 
 function draw(){
- drawBackground();drawPlatforms();drawCoins();
- drawObstacles();drawGates();drawTreasure();drawPlayer();
-}
-function loop(time){
- if(!running)return;
- let dt=Math.min((time-lastTime)/1000,.035);lastTime=time;
- movePlayer(dt);draw();
- requestAnimationFrame(loop);
-}
+ let y=ground();
+ let sky=ctx.createLinearGradient(0,0,0,H);
+ sky.addColorStop(0,'#65d4e6');
+ sky.addColorStop(1,'#e3f8c7');
+ ctx.fillStyle=sky;
+ ctx.fillRect(0,0,W,H);
 
-// Tastatura
-document.addEventListener("keydown",e=>{
- if(["ArrowLeft","ArrowRight","ArrowUp"," "].includes(e.key))e.preventDefault();
- if(e.key==="ArrowLeft"||e.key.toLowerCase()==="a")pressed.left=true;
- if(e.key==="ArrowRight"||e.key.toLowerCase()==="d")pressed.right=true;
- if((e.key===" "||e.key==="ArrowUp"||e.key.toLowerCase()==="w")&&player&&player.onGround&&!paused){
-  player.vy=-570;player.onGround=false;
+ ctx.fillStyle='#ffe47a';
+ ctx.beginPath();
+ ctx.arc(W-85,100,38,0,7);
+ ctx.fill();
+
+ ctx.fillStyle='#78bd83';
+ for(let i=0;i<5;i++){
+  let x=((i*370-camera*.25)%(W+250)+W+250)%(W+250)-80;
+  ctx.beginPath();
+  ctx.ellipse(x,y-45,145,42,0,Math.PI,0);
+  ctx.fill();
  }
-});
-document.addEventListener("keyup",e=>{
- if(e.key==="ArrowLeft"||e.key.toLowerCase()==="a")pressed.left=false;
- if(e.key==="ArrowRight"||e.key.toLowerCase()==="d")pressed.right=false;
+
+ ctx.fillStyle='#2aa9bd';
+ ctx.fillRect(0,y+18,W,H-y);
+
+ platforms.forEach(p=>{
+  ctx.fillStyle='#9a6134';
+  ctx.fillRect(p.x-camera,p.y,p.w,Math.max(0,y+100-p.y));
+  ctx.fillStyle='#55a84d';
+  ctx.fillRect(p.x-camera,p.y,p.w,10);
+ });
+
+ coins.forEach(o=>{
+  if(o.taken)return;
+  ctx.fillStyle='#ffca35';
+  ctx.beginPath();
+  ctx.arc(o.x-camera,o.y,10,0,7);
+  ctx.fill();
+  ctx.strokeStyle='#a66a16';
+  ctx.lineWidth=2;
+  ctx.stroke();
+ });
+
+ gates.forEach(g=>{
+  if(g.open)return;
+  let x=g.x-camera;
+  ctx.fillStyle='#744321';
+  ctx.fillRect(x-7,y-92,14,92);
+  ctx.fillRect(x+43,y-92,14,92);
+  ctx.fillStyle='#d28a35';
+  ctx.fillRect(x-7,y-92,57,12);
+  ctx.fillStyle='#f5d28a';
+  for(let k=0;k<4;k++)ctx.fillRect(x+4+k*10,y-75,5,55);
+  ctx.font='20px sans-serif';
+  ctx.fillText('🔒',x+7,y-99);
+ });
+
+ let p=player,x=p.x-camera,py=p.y;
+ if(!(p.inv>0&&Math.floor(performance.now()/100)%2===0)){
+  ctx.fillStyle='#53331e';
+  ctx.fillRect(x+4,py+38,12,12);
+  ctx.fillRect(x+22,py+38,12,12);
+  ctx.fillStyle='#e9ad75';
+  ctx.beginPath();
+  ctx.arc(x+18,py+14,13,0,7);
+  ctx.fill();
+  ctx.fillStyle='#242b35';
+  ctx.fillRect(x+5,py+3,26,6);
+  ctx.fillRect(x+10,py-3,17,7);
+  ctx.fillStyle='#b8342c';
+  ctx.fillRect(x+4,py+25,29,17);
+  ctx.fillStyle='white';
+  ctx.fillRect(x+12,py+11,3,3);
+  ctx.fillRect(x+23,py+11,3,3);
+  ctx.font='18px sans-serif';
+  ctx.fillText('🏴‍☠️',x-2,py-7);
+ }
+
+ if(gates.every(g=>g.open)){
+  ctx.font='55px sans-serif';
+  ctx.fillText('🧰',world-100-camera,y-10);
+ }
+}
+
+function loop(now){
+ if(!running)return;
+ let dt=Math.min((now-last)/1000,.035);
+ last=now;
+ if(!paused)update(dt);
+ draw();
+ if(running)requestAnimationFrame(loop);
+}
+
+function update(dt){
+ let p=player;
+ let dir=(keys.right?1:0)-(keys.left?1:0);
+ p.vx=dir*245;
+ p.x=Math.max(0,Math.min(world-p.w,p.x+p.vx*dt));
+ p.vy+=1450*dt;
+ p.y+=p.vy*dt;
+ p.ground=false;
+
+ for(let q of platforms){
+  if(p.x+p.w>q.x&&p.x<q.x+q.w&&
+     p.y+p.h>=q.y&&
+     p.y+p.h-p.vy*dt<=q.y&&p.vy>=0){
+   p.y=q.y-p.h;
+   p.vy=0;
+   p.ground=true;
+  }
+ }
+
+ if(p.y>H+60){
+  hurt();
+  p.x=Math.max(30,p.x-90);
+  p.y=ground()-100;
+ }
+
+ if(p.inv>0)p.inv-=dt;
+
+ coins.forEach(o=>{
+  if(!o.taken&&Math.abs((p.x+p.w/2)-o.x)<25&&
+     Math.abs((p.y+p.h/2)-o.y)<35){
+   o.taken=true;
+   score++;
+   hud();
+  }
+ });
+
+ for(let g of gates){
+  if(!g.open&&p.x+p.w>g.x-12&&
+     p.x<g.x+40&&p.y+p.h>ground()-110){
+   p.x=g.x-p.w-12;
+   quiz(g);
+   break;
+  }
+ }
+
+ if(gates.every(g=>g.open)&&p.x>world-160)finish(true);
+ camera=Math.max(0,Math.min(world-W,p.x-W*.36));
+}
+
+function jump(){
+ if(player&&player.ground&&!paused){
+  player.vy=-590;
+  player.ground=false;
+ }
+}
+
+addEventListener('keydown',e=>{
+ let k=e.key.toLowerCase();
+ if(['arrowleft','arrowright','arrowup',' ','a','d','w'].includes(k))e.preventDefault();
+ if(k==='arrowleft'||k==='a')keys.left=true;
+ if(k==='arrowright'||k==='d')keys.right=true;
+ if(k===' '||k==='arrowup'||k==='w')jump();
 });
 
-// Dugmad za telefon i tablet
-function holdButton(id,direction){
- const b=document.getElementById(id);
- b.addEventListener("pointerdown",e=>{e.preventDefault();pressed[direction]=true;});
- ["pointerup","pointerleave","pointercancel"].forEach(ev=>
-  b.addEventListener(ev,()=>pressed[direction]=false));
-}
-holdButton("left","left");holdButton("right","right");
-document.getElementById("jump").addEventListener("pointerdown",e=>{
- e.preventDefault();
- if(player&&player.onGround&&!paused){player.vy=-570;player.onGround=false;}
+addEventListener('keyup',e=>{
+ let k=e.key.toLowerCase();
+ if(k==='arrowleft'||k==='a')keys.left=false;
+ if(k==='arrowright'||k==='d')keys.right=false;
 });
+
+function hold(id,key){
+ let b=$(id);
+ b.addEventListener('pointerdown',e=>{
+  e.preventDefault();keys[key]=true;
+ });
+ ['pointerup','pointerleave','pointercancel'].forEach(ev=>
+  b.addEventListener(ev,()=>keys[key]=false)
+ );
+}
+hold('left','left');
+hold('right','right');
+$('jump').addEventListener('pointerdown',e=>{
+ e.preventDefault();jump();
+});
+})();
 </script>
 </body>
 </html>
