@@ -1,0 +1,1005 @@
+
+<!DOCTYPE html>
+<html lang="bs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mali detektiv – Pronađi uljeza!</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  padding: 15px;
+  font-family: Arial, sans-serif;
+  background: linear-gradient(135deg, #e4f2ff, #f5eaff);
+  color: #26334a;
+  text-align: center;
+}
+
+.container {
+  max-width: 900px;
+  margin: 20px auto;
+  background: white;
+  padding: 25px;
+  border-radius: 22px;
+  box-shadow: 0 5px 22px #00000018;
+}
+
+h1 { color: #5543a5; }
+h2 { color: #6551c8; }
+p { line-height: 1.5; }
+
+button {
+  border: none;
+  border-radius: 12px;
+  padding: 13px 20px;
+  margin: 6px;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+  background: #6551c8;
+  color: white;
+  transition: 0.2s;
+}
+
+button:hover {
+  transform: scale(1.03);
+  filter: brightness(1.08);
+}
+
+button:disabled {
+  cursor: default;
+  opacity: 0.8;
+  transform: none;
+}
+
+.hidden { display: none !important; }
+
+.grade-buttons,
+.category-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 20px auto;
+}
+
+.grade-buttons { max-width: 430px; }
+
+.grade-buttons button {
+  background: #e9e4ff;
+  color: #493b91;
+  border: 3px solid transparent;
+  min-height: 65px;
+}
+
+.grade-buttons button.selected {
+  border-color: #6551c8;
+  background: #d8ceff;
+}
+
+.category-grid {
+  grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+}
+
+.category-card {
+  background: #f0edff;
+  color: #493b91;
+  border: 2px solid #ded7ff;
+  border-radius: 17px;
+  min-height: 145px;
+  padding: 16px 8px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+}
+
+.category-card .emoji {
+  font-size: 42px;
+}
+
+.category-card small {
+  font-size: 12px;
+  font-weight: normal;
+}
+
+.category-card.special {
+  background: #e4f6ed;
+  border-color: #a7dfbf;
+  color: #17643b;
+}
+
+.primary { background: #6551c8; }
+.secondary { background: #718096; }
+.green { background: #239b65; }
+.orange { background: #e58a24; }
+
+.stats {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 15px 0;
+}
+
+.stat {
+  background: #f0edff;
+  padding: 10px 15px;
+  border-radius: 12px;
+  font-weight: bold;
+}
+
+#gameGrid {
+  display: grid;
+  gap: 7px;
+  margin: 22px auto;
+  max-width: 650px;
+}
+
+.tile {
+  min-width: 0;
+  aspect-ratio: 1;
+  padding: 0;
+  margin: 0;
+  background: #f1f5ff;
+  color: #222;
+  border: 2px solid #dce3f3;
+  border-radius: 12px;
+  font-size: clamp(19px, 5vw, 37px);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.tile.correct {
+  background: #b9f1d0;
+  border-color: #239b65;
+}
+
+.tile.wrong {
+  background: #ffd0d0;
+  border-color: #dc5555;
+}
+
+.progress {
+  background: #e5e5e5;
+  height: 13px;
+  border-radius: 20px;
+  overflow: hidden;
+  margin: 15px 0;
+}
+
+.progress-bar {
+  height: 100%;
+  background: #6551c8;
+  transition: width 0.3s;
+}
+
+#quizOptions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 20px auto;
+}
+
+#quizOptions button {
+  width: min(100%, 400px);
+  background: #e9e4ff;
+  color: #493b91;
+  border: 2px solid #d5ccff;
+}
+
+#quizOptions button.correct-answer {
+  background: #b9f1d0;
+  border-color: #239b65;
+  color: #145b39;
+}
+
+#quizOptions button.wrong-answer {
+  background: #ffd0d0;
+  border-color: #dc5555;
+  color: #8b2222;
+}
+
+#message, #quizMessage {
+  font-size: 18px;
+  font-weight: bold;
+  min-height: 30px;
+  margin: 15px;
+}
+
+.big-emoji {
+  font-size: 65px;
+  margin: 10px;
+}
+
+@media (max-width: 480px) {
+  body { padding: 7px; }
+  .container { padding: 13px; }
+  button { font-size: 14px; padding: 12px 14px; }
+  .category-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>🕵️ Mali detektiv</h1>
+<h2>Pronađi uljeza!</h2>
+
+<!-- IZBOR RAZREDA -->
+<section id="welcome">
+  <div class="big-emoji">🔎</div>
+  <h2>Dobro došao, mali detektive!</h2>
+  <p>Izaberi svoj razred i pripremi se za igru!</p>
+
+  <h3>Koji razred pohađaš?</h3>
+
+  <div class="grade-buttons">
+    <button id="grade1" onclick="selectGrade(1)">1. razred</button>
+    <button id="grade2" onclick="selectGrade(2)">2. razred</button>
+    <button id="grade3" onclick="selectGrade(3)">3. razred</button>
+    <button id="grade4" onclick="selectGrade(4)">4. razred</button>
+  </div>
+
+  <p id="gradeMessage">Prvo izaberi razred.</p>
+</section>
+
+<!-- IZBOR OBLASTI -->
+<section id="categories" class="hidden">
+  <h2>📚 Izaberi oblast</h2>
+  <p id="categoryIntro"></p>
+
+  <div class="category-grid" id="categoryGrid"></div>
+
+  <button class="secondary" onclick="backToGrades()">← Promijeni razred</button>
+</section>
+
+<!-- IGRA SA IKONICAMA -->
+<section id="game" class="hidden">
+  <h2 id="levelTitle">Nivo 1</h2>
+
+  <p id="gameCategory"></p>
+
+  <div class="stats">
+    <div class="stat">⭐ Bodovi: <span id="score">0</span></div>
+    <div class="stat">⏱️ Vrijeme: <span id="timer">20</span>s</div>
+    <div class="stat">🎯 Nivo: <span id="levelNumber">1</span>/6</div>
+  </div>
+
+  <div class="progress">
+    <div class="progress-bar" id="levelProgress"></div>
+  </div>
+
+  <p>Pronađi jednu ikonicu koja je drugačija!</p>
+
+  <div id="gameGrid"></div>
+
+  <div id="message"></div>
+
+  <button id="continueButton" class="green hidden" onclick="nextLevel()">
+    Nastavi ➜
+  </button>
+
+  <button id="retryButton" class="orange hidden" onclick="startLevel()">
+    🔄 Pokušaj ponovo
+  </button>
+</section>
+
+<!-- ENGLESKI KVIZ -->
+<section id="quiz" class="hidden">
+  <div class="big-emoji">📚</div>
+  <h2 id="quizTitle">Vrijeme je za engleski!</h2>
+
+  <p id="quizProgress"></p>
+
+  <div class="stats">
+    <div class="stat">⭐ Bodovi: <span id="quizScore">0</span></div>
+    <div class="stat">🎓 Razred: <span id="quizGrade"></span></div>
+  </div>
+
+  <h2 id="question"></h2>
+
+  <div id="quizOptions"></div>
+
+  <div id="quizMessage"></div>
+
+  <button id="nextQuestionButton" class="green hidden" onclick="nextQuestion()">
+    Sljedeće pitanje ➜
+  </button>
+</section>
+
+<!-- ZAVRŠETAK -->
+<section id="finish" class="hidden">
+  <div class="big-emoji">🏆</div>
+  <h2>Bravo, mali detektive!</h2>
+
+  <p id="finalMessage"></p>
+
+  <h1 id="finalStars"></h1>
+
+  <h2>Ukupno bodova: <span id="finalScore"></span></h2>
+
+  <button class="primary" onclick="playAgain()">🔄 Igraj ponovo</button>
+  <button class="secondary" onclick="backToGrades()">Promijeni razred</button>
+</section>
+
+</div>
+
+<script>
+
+/* =====================================
+   PODEŠAVANJA
+===================================== */
+
+let selectedGrade = 0;
+let selectedCategory = "";
+let currentLevel = 0;
+let score = 0;
+let timeLeft = 0;
+let timerInterval = null;
+let oddIndex = -1;
+let lastOddIndex = -1;
+let quizQuestions = [];
+let currentQuestionIndex = 0;
+let currentQuestion = null;
+let answered = false;
+let levelCompleted = false;
+
+const levels = [
+  { count: 12, cols: 4, time: 20 },
+  { count: 20, cols: 5, time: 20 },
+  { count: 30, cols: 6, time: 18 },
+  { count: 42, cols: 7, time: 16 },
+  { count: 56, cols: 8, time: 14 },
+  { count: 72, cols: 9, time: 12 }
+];
+
+const iconPairs = [
+  ["🍏", "🍎"], ["🐶", "🐺"], ["🐱", "🐯"],
+  ["🐸", "🐢"], ["🐻", "🐼"], ["🚗", "🚙"],
+  ["🍋", "🍊"], ["🌞", "🌝"], ["🟡", "🟠"],
+  ["🔵", "🟣"], ["🐰", "🐹"], ["🍒", "🍓"]
+];
+
+/* =====================================
+   PITANJA PO RAZREDIMA I OBLASTIMA
+===================================== */
+
+const questionBank = {
+
+1: {
+  animals: [
+    { q: "Kako se kaže PAS na engleskom?", options: ["Cat", "Dog", "Bird"], answer: "Dog" },
+    { q: "Kako se kaže MAČKA?", options: ["Cat", "Fish", "Dog"], answer: "Cat" },
+    { q: "Kako se kaže PTICA?", options: ["Bird", "Horse", "Fish"], answer: "Bird" },
+    { q: "Kako se kaže RIBA?", options: ["Dog", "Fish", "Cat"], answer: "Fish" },
+    { q: "Kako se kaže KONJ?", options: ["Horse", "Bird", "Cat"], answer: "Horse" },
+    { q: "Kako se kaže KRAVA?", options: ["Duck", "Cow", "Dog"], answer: "Cow" }
+  ],
+
+  colours: [
+    { q: "Koja je boja RED?", options: ["Crvena", "Plava", "Žuta"], answer: "Crvena" },
+    { q: "Koja je boja BLUE?", options: ["Zelena", "Plava", "Crna"], answer: "Plava" },
+    { q: "Koja je boja YELLOW?", options: ["Žuta", "Crvena", "Bijela"], answer: "Žuta" },
+    { q: "Koja je boja GREEN?", options: ["Crna", "Zelena", "Plava"], answer: "Zelena" },
+    { q: "Šta znači BLACK?", options: ["Bijela", "Crna", "Žuta"], answer: "Crna" }
+  ],
+
+  numbers: [
+    { q: "Šta znači ONE?", options: ["Jedan", "Dva", "Tri"], answer: "Jedan" },
+    { q: "Šta znači TWO?", options: ["Pet", "Dva", "Četiri"], answer: "Dva" },
+    { q: "Šta znači THREE?", options: ["Tri", "Jedan", "Šest"], answer: "Tri" },
+    { q: "Šta znači FIVE?", options: ["Četiri", "Pet", "Sedam"], answer: "Pet" },
+    { q: "Šta znači TEN?", options: ["Osam", "Devet", "Deset"], answer: "Deset" }
+  ],
+
+  family: [
+    { q: "Kako se kaže MAMA?", options: ["Mum", "Dad", "Brother"], answer: "Mum" },
+    { q: "Kako se kaže TATA?", options: ["Sister", "Dad", "Mother"], answer: "Dad" },
+    { q: "Kako se kaže BRAT?", options: ["Brother", "Sister", "Grandma"], answer: "Brother" },
+    { q: "Kako se kaže SESTRA?", options: ["Father", "Sister", "Mother"], answer: "Sister" }
+  ]
+},
+
+2: {
+  animals: [
+    { q: "Kako se kaže PAS?", options: ["Dog", "Cat", "Bird"], answer: "Dog" },
+    { q: "Kako se kaže ZEC?", options: ["Rabbit", "Horse", "Fish"], answer: "Rabbit" },
+    { q: "Kako se kaže LAV?", options: ["Tiger", "Lion", "Bear"], answer: "Lion" },
+    { q: "Kako se kaže SLON?", options: ["Elephant", "Monkey", "Dog"], answer: "Elephant" },
+    { q: "Kako se kaže MAJMUN?", options: ["Monkey", "Bird", "Cat"], answer: "Monkey" }
+  ],
+
+  colours: [
+    { q: "Koja je boja PURPLE?", options: ["Ljubičasta", "Zelena", "Žuta"], answer: "Ljubičasta" },
+    { q: "Koja je boja ORANGE?", options: ["Plava", "Narandžasta", "Crna"], answer: "Narandžasta" },
+    { q: "Koja je boja WHITE?", options: ["Bijela", "Crvena", "Smeđa"], answer: "Bijela" },
+    { q: "Koja je boja BROWN?", options: ["Smeđa", "Roza", "Plava"], answer: "Smeđa" }
+  ],
+
+  school: [
+    { q: "Kako se kaže KNJIGA?", options: ["Book", "Pen", "Bag"], answer: "Book" },
+    { q: "Kako se kaže OLOVKA?", options: ["Pencil", "Ruler", "Desk"], answer: "Pencil" },
+    { q: "Kako se kaže ŠKOLA?", options: ["School", "House", "Park"], answer: "School" },
+    { q: "Kako se kaže TORBA?", options: ["Bag", "Book", "Chair"], answer: "Bag" },
+    { q: "Šta znači TEACHER?", options: ["Učenik", "Učitelj", "Doktor"], answer: "Učitelj" }
+  ],
+
+  family: [
+    { q: "Kako se kaže MAJKA?", options: ["Mother", "Father", "Sister"], answer: "Mother" },
+    { q: "Kako se kaže OTAC?", options: ["Brother", "Father", "Grandma"], answer: "Father" },
+    { q: "Šta znači GRANDMA?", options: ["Baka", "Sestra", "Mama"], answer: "Baka" },
+    { q: "Šta znači BROTHER?", options: ["Brat", "Djed", "Otac"], answer: "Brat" }
+  ],
+
+  food: [
+    { q: "Kako se kaže JABUKA?", options: ["Apple", "Banana", "Orange"], answer: "Apple" },
+    { q: "Kako se kaže BANANA?", options: ["Pear", "Banana", "Apple"], answer: "Banana" },
+    { q: "Kako se kaže MLIJEKO?", options: ["Water", "Juice", "Milk"], answer: "Milk" },
+    { q: "Kako se kaže Hljeb?", options: ["Bread", "Cheese", "Egg"], answer: "Bread" }
+  ]
+},
+
+3: {
+  animals: [
+    { q: "Kako se kaže LEPTIR?", options: ["Butterfly", "Bee", "Bird"], answer: "Butterfly" },
+    { q: "Kako se kaže KORNJAČA?", options: ["Turtle", "Rabbit", "Horse"], answer: "Turtle" },
+    { q: "Kako se kaže MEDVJED?", options: ["Bear", "Wolf", "Lion"], answer: "Bear" },
+    { q: "Kako se kaže VUK?", options: ["Fox", "Wolf", "Tiger"], answer: "Wolf" }
+  ],
+
+  school: [
+    { q: "Kako se kaže UČIONICA?", options: ["Classroom", "Kitchen", "Garden"], answer: "Classroom" },
+    { q: "Kako se kaže PROZOR?", options: ["Window", "Door", "Chair"], answer: "Window" },
+    { q: "Kako se kaže STOLICA?", options: ["Table", "Chair", "Book"], answer: "Chair" },
+    { q: "Kako se kaže ŠKOLSKA TORBA?", options: ["School bag", "Pencil", "Ruler"], answer: "School bag" }
+  ],
+
+  family: [
+    { q: "Šta znači SISTER?", options: ["Brat", "Sestra", "Majka"], answer: "Sestra" },
+    { q: "Šta znači GRANDPA?", options: ["Djed", "Ujak", "Brat"], answer: "Djed" },
+    { q: "Kako se kaže RODITELJI?", options: ["Parents", "Children", "Friends"], answer: "Parents" }
+  ],
+
+  food: [
+    { q: "Kako se kaže JAGODA?", options: ["Strawberry", "Cherry", "Apple"], answer: "Strawberry" },
+    { q: "Kako se kaže SOK?", options: ["Water", "Juice", "Milk"], answer: "Juice" },
+    { q: "Kako se kaže SIR?", options: ["Cheese", "Bread", "Egg"], answer: "Cheese" }
+  ],
+
+  prepositions: [
+    { q: "The book is ___ the bag. (Knjiga je u torbi.)", options: ["ON", "UNDER", "IN"], answer: "IN" },
+    { q: "The cat is ___ the table. (Mačka je ispod stola.)", options: ["UNDER", "IN", "ON"], answer: "UNDER" },
+    { q: "The apple is ___ the table. (Jabuka je na stolu.)", options: ["IN", "ON", "UNDER"], answer: "ON" },
+    { q: "The pencil is ___ the box. (Olovka je u kutiji.)", options: ["IN", "ON", "UNDER"], answer: "IN" },
+    { q: "The ball is ___ the chair. (Lopta je ispod stolice.)", options: ["ON", "UNDER", "IN"], answer: "UNDER" },
+    { q: "The book is ___ the desk. (Knjiga je na stolu.)", options: ["UNDER", "IN", "ON"], answer: "ON" },
+    { q: "The dog is ___ the house. (Pas je u kući.)", options: ["IN", "ON", "UNDER"], answer: "IN" },
+    { q: "The shoes are ___ the bed. (Cipele su ispod kreveta.)", options: ["ON", "UNDER", "IN"], answer: "UNDER" },
+    { q: "The picture is ___ the wall. (Slika je na zidu.)", options: ["IN", "ON", "UNDER"], answer: "ON" }
+  ]
+},
+
+4: {
+  animals: [
+    { q: "Kako se kaže ŽIRAFA?", options: ["Giraffe", "Elephant", "Monkey"], answer: "Giraffe" },
+    { q: "Kako se kaže KROKODIL?", options: ["Crocodile", "Tiger", "Rabbit"], answer: "Crocodile" },
+    { q: "Kako se kaže DELFIN?", options: ["Dolphin", "Whale", "Shark"], answer: "Dolphin" },
+    { q: "Kako se kaže LISICA?", options: ["Fox", "Wolf", "Bear"], answer: "Fox" }
+  ],
+
+  school: [
+    { q: "Kako se kaže RASPORED?", options: ["Timetable", "Classroom", "Homework"], answer: "Timetable" },
+    { q: "Kako se kaže DOMAĆI ZADATAK?", options: ["Homework", "Lesson", "Break"], answer: "Homework" },
+    { q: "Kako se kaže ODMOR?", options: ["Break", "Book", "Desk"], answer: "Break" }
+  ],
+
+  family: [
+    { q: "Šta znači COUSIN?", options: ["Rođak/rođaka", "Majka", "Djed"], answer: "Rođak/rođaka" },
+    { q: "Šta znači PARENTS?", options: ["Roditelji", "Djeca", "Prijatelji"], answer: "Roditelji" },
+    { q: "Kako se kaže KĆERKA?", options: ["Daughter", "Son", "Sister"], answer: "Daughter" }
+  ],
+
+  food: [
+    { q: "Kako se kaže DORUČAK?", options: ["Breakfast", "Dinner", "Lunch"], answer: "Breakfast" },
+    { q: "Kako se kaže VEČERA?", options: ["Dinner", "Breakfast", "Lunch"], answer: "Dinner" },
+    { q: "Kako se kaže POVRĆE?", options: ["Vegetables", "Fruit", "Meat"], answer: "Vegetables" }
+  ],
+
+  sentences: [
+    { q: "Where ___ you from?", options: ["am", "are", "is"], answer: "are" },
+    { q: "She ___ my sister.", options: ["am", "are", "is"], answer: "is" },
+    { q: "I ___ a student.", options: ["am", "is", "are"], answer: "am" },
+    { q: "They ___ football every day.", options: ["plays", "play", "playing"], answer: "play" },
+    { q: "What is your name?", options: ["My name is Ana.", "I am ten.", "I am fine."], answer: "My name is Ana." },
+    { q: "He ___ a dog.", options: ["have", "has", "are"], answer: "has" }
+  ],
+
+  prepositions: [
+    { q: "The ball is ___ the box. (Lopta je u kutiji.)", options: ["ON", "IN", "UNDER"], answer: "IN" },
+    { q: "The shoes are ___ the bed. (Cipele su ispod kreveta.)", options: ["UNDER", "ON", "IN"], answer: "UNDER" },
+    { q: "The cup is ___ the table. (Šolja je na stolu.)", options: ["IN", "UNDER", "ON"], answer: "ON" },
+    { q: "The cat is ___ the chair. (Mačka je na stolici.)", options: ["IN", "ON", "UNDER"], answer: "ON" },
+    { q: "The toys are ___ the box. (Igračke su u kutiji.)", options: ["UNDER", "IN", "ON"], answer: "IN" },
+    { q: "The dog is ___ the table. (Pas je ispod stola.)", options: ["ON", "UNDER", "IN"], answer: "UNDER" },
+    { q: "The picture is ___ the wall. (Slika je na zidu.)", options: ["ON", "IN", "UNDER"], answer: "ON" },
+    { q: "The apples are ___ the basket. (Jabuke su u korpi.)", options: ["IN", "ON", "UNDER"], answer: "IN" },
+    { q: "The school bag is ___ the desk. (Torba je ispod klupe.)", options: ["ON", "UNDER", "IN"], answer: "UNDER" }
+  ]
+}
+
+};
+
+/* =====================================
+   NAZIVI I KARTICE OBLASTI
+===================================== */
+
+const categoryInfo = {
+  animals: {
+    title: "Životinje",
+    emoji: "🐶",
+    description: "Životinje i njihovi nazivi"
+  },
+  colours: {
+    title: "Boje",
+    emoji: "🎨",
+    description: "Učenje boja"
+  },
+  numbers: {
+    title: "Brojevi",
+    emoji: "🔢",
+    description: "Brojevi na engleskom"
+  },
+  family: {
+    title: "Porodica",
+    emoji: "👨‍👩‍👧",
+    description: "Članovi porodice"
+  },
+  school: {
+    title: "Škola",
+    emoji: "🏫",
+    description: "Školski pribor i prostorije"
+  },
+  food: {
+    title: "Hrana i piće",
+    emoji: "🍎",
+    description: "Hrana i piće"
+  },
+  sentences: {
+    title: "Rečenice i gramatika",
+    emoji: "📝",
+    description: "Jednostavne rečenice"
+  },
+  prepositions: {
+    title: "IN – ON – UNDER",
+    emoji: "📍",
+    description: "Posebna vježba prijedloga mjesta",
+    special: true
+  }
+};
+
+const categoriesByGrade = {
+  1: ["animals", "colours", "numbers", "family"],
+  2: ["animals", "colours", "school", "family", "food"],
+  3: ["animals", "school", "family", "food", "prepositions"],
+  4: ["animals", "school", "family", "food", "sentences", "prepositions"]
+};
+
+/* =====================================
+   PRIKAZ EKRANA
+===================================== */
+
+function showScreen(id) {
+  ["welcome", "categories", "game", "quiz", "finish"].forEach(screen => {
+    document.getElementById(screen).classList.add("hidden");
+  });
+
+  document.getElementById(id).classList.remove("hidden");
+}
+
+function stopTimer() {
+  if (timerInterval) {
+    clearInterval(timerInterval);
+    timerInterval = null;
+  }
+}
+
+function updateScore() {
+  document.getElementById("score").textContent = score;
+  document.getElementById("quizScore").textContent = score;
+}
+
+/* =====================================
+   IZBOR RAZREDA
+===================================== */
+
+function selectGrade(grade) {
+  selectedGrade = grade;
+
+  for (let i = 1; i <= 4; i++) {
+    document.getElementById("grade" + i).classList.remove("selected");
+  }
+
+  document.getElementById("grade" + grade).classList.add("selected");
+
+  document.getElementById("gradeMessage").textContent =
+    "Izabran je " + grade + ". razred. Sada izaberi oblast!";
+
+  showCategories();
+}
+
+/* =====================================
+   PRIKAZ KARTICA
+===================================== */
+
+function showCategories() {
+  const grid = document.getElementById("categoryGrid");
+  grid.innerHTML = "";
+
+  document.getElementById("categoryIntro").textContent =
+    "Izaberi oblast za " + selectedGrade + ". razred.";
+
+  const categories = categoriesByGrade[selectedGrade];
+
+  categories.forEach(key => {
+    const info = categoryInfo[key];
+
+    const card = document.createElement("button");
+
+    card.className = "category-card" +
+      (info.special ? " special" : "");
+
+    card.innerHTML = `
+      <span class="emoji">${info.emoji}</span>
+      <strong>${info.title}</strong>
+      <small>${info.description}</small>
+    `;
+
+    card.onclick = () => selectCategory(key);
+
+    grid.appendChild(card);
+  });
+
+  showScreen("categories");
+}
+
+function backToGrades() {
+  stopTimer();
+  showScreen("welcome");
+}
+
+/* =====================================
+   IZBOR OBLASTI
+===================================== */
+
+function selectCategory(category) {
+  selectedCategory = category;
+
+  score = 0;
+  currentLevel = 0;
+  lastOddIndex = -1;
+
+  showScreen("game");
+  updateScore();
+
+  document.getElementById("gameCategory").textContent =
+    "📚 Oblast: " + categoryInfo[category].title +
+    " | " + selectedGrade + ". razred";
+
+  startLevel();
+}
+
+/* =====================================
+   POČETAK NIVOA
+===================================== */
+
+function startLevel() {
+  stopTimer();
+
+  levelCompleted = false;
+
+  const level = levels[currentLevel];
+
+  timeLeft = level.time;
+
+  document.getElementById("levelTitle").textContent =
+    "Nivo " + (currentLevel + 1);
+
+  document.getElementById("levelNumber").textContent =
+    currentLevel + 1;
+
+  document.getElementById("timer").textContent = timeLeft;
+
+  document.getElementById("levelProgress").style.width =
+    (currentLevel / levels.length * 100) + "%";
+
+  document.getElementById("message").textContent =
+    "Pronađi ikonicu koja se razlikuje!";
+
+  document.getElementById("continueButton").classList.add("hidden");
+  document.getElementById("retryButton").classList.add("hidden");
+
+  const grid = document.getElementById("gameGrid");
+  grid.innerHTML = "";
+
+  grid.style.gridTemplateColumns =
+    "repeat(" + level.cols + ", minmax(0, 1fr))";
+
+  let newOddIndex;
+
+  do {
+    newOddIndex = Math.floor(Math.random() * level.count);
+  } while (level.count > 1 && newOddIndex === lastOddIndex);
+
+  oddIndex = newOddIndex;
+  lastOddIndex = oddIndex;
+
+  const pair = iconPairs[Math.floor(Math.random() * iconPairs.length)];
+
+  for (let i = 0; i < level.count; i++) {
+    const tile = document.createElement("button");
+
+    tile.className = "tile";
+    tile.textContent = i === oddIndex ? pair[1] : pair[0];
+
+    tile.onclick = () => chooseTile(i, tile);
+
+    grid.appendChild(tile);
+  }
+
+  timerInterval = setInterval(() => {
+    timeLeft--;
+
+    document.getElementById("timer").textContent = timeLeft;
+
+    if (timeLeft <= 0) {
+      stopTimer();
+      timeExpired();
+    }
+  }, 1000);
+}
+
+/* =====================================
+   PRONALAŽENJE IKONICE
+===================================== */
+
+function chooseTile(index, tile) {
+  if (levelCompleted) return;
+
+  if (index === oddIndex) {
+    levelCompleted = true;
+    stopTimer();
+
+    tile.classList.add("correct");
+
+    score += 10;
+    updateScore();
+
+    document.getElementById("message").textContent =
+      "🎉 Bravo! Pronašao/la si uljeza! +10 bodova";
+
+    document.getElementById("continueButton").classList.remove("hidden");
+
+    document.querySelectorAll(".tile").forEach(t => {
+      t.disabled = true;
+    });
+
+  } else {
+    tile.classList.add("wrong");
+
+    document.getElementById("message").textContent =
+      "😊 Nije ta ikonica. Pokušaj ponovo!";
+  }
+}
+
+/* =====================================
+   ISTEK VREMENA
+===================================== */
+
+function timeExpired() {
+  if (levelCompleted) return;
+
+  levelCompleted = true;
+
+  document.querySelectorAll(".tile").forEach((tile, index) => {
+    tile.disabled = true;
+
+    if (index === oddIndex) {
+      tile.classList.add("correct");
+    }
+  });
+
+  document.getElementById("message").textContent =
+    "⏰ Vrijeme je isteklo! Pogledaj gdje je bio uljez.";
+
+  document.getElementById("retryButton").classList.remove("hidden");
+}
+
+/* =====================================
+   SLJEDEĆI NIVO
+===================================== */
+
+function nextLevel() {
+  currentLevel++;
+
+  if (currentLevel < levels.length) {
+    startLevel();
+  } else {
+    startQuiz();
+  }
+}
+
+/* =====================================
+   ENGLESKI KVIZ IZ IZABRANE OBLASTI
+===================================== */
+
+function startQuiz() {
+  stopTimer();
+
+  const questions = questionBank[selectedGrade][selectedCategory];
+
+  quizQuestions = [...questions]
+    .sort(() => Math.random() - 0.5)
+    .slice(0, 8);
+
+  currentQuestionIndex = 0;
+
+  document.getElementById("quizGrade").textContent =
+    selectedGrade + ". razred";
+
+  document.getElementById("quizTitle").textContent =
+    "📚 " + categoryInfo[selectedCategory].title;
+
+  showScreen("quiz");
+
+  showQuestion();
+}
+
+/* =====================================
+   PRIKAZ PITANJA
+===================================== */
+
+function showQuestion() {
+  answered = false;
+
+  currentQuestion = quizQuestions[currentQuestionIndex];
+
+  document.getElementById("quizProgress").textContent =
+    "Pitanje " + (currentQuestionIndex + 1) +
+    " od " + quizQuestions.length;
+
+  document.getElementById("question").textContent =
+    currentQuestion.q;
+
+  document.getElementById("quizMessage").textContent = "";
+
+  document.getElementById("nextQuestionButton").classList.add("hidden");
+
+  document.getElementById("nextQuestionButton").textContent =
+    currentQuestionIndex === quizQuestions.length - 1
+      ? "Završi igru 🏆"
+      : "Sljedeće pitanje ➜";
+
+  const optionsBox = document.getElementById("quizOptions");
+  optionsBox.innerHTML = "";
+
+  const shuffledOptions = [...currentQuestion.options]
+    .sort(() => Math.random() - 0.5);
+
+  shuffledOptions.forEach(option => {
+    const button = document.createElement("button");
+
+    button.textContent = option;
+    button.onclick = () => checkAnswer(option, button);
+
+    optionsBox.appendChild(button);
+  });
+
+  updateScore();
+}
+
+/* =====================================
+   PROVJERA ODGOVORA
+===================================== */
+
+function checkAnswer(answer, button) {
+  if (answered) return;
+
+  answered = true;
+
+  const buttons = document.querySelectorAll("#quizOptions button");
+
+  buttons.forEach(btn => {
+    btn.disabled = true;
+
+    if (btn.textContent === currentQuestion.answer) {
+      btn.classList.add("correct-answer");
+    }
+  });
+
+  if (answer === currentQuestion.answer) {
+    score += 10;
+
+    document.getElementById("quizMessage").textContent =
+      "🌟 Tačno! Odlično! +10 bodova";
+  } else {
+    button.classList.add("wrong-answer");
+
+    document.getElementById("quizMessage").textContent =
+      "😊 Tačan odgovor je: " + currentQuestion.answer;
+  }
+
+  updateScore();
+
+  document.getElementById("nextQuestionButton").classList.remove("hidden");
+}
+
+/* =====================================
+   SLJEDEĆE PITANJE
+===================================== */
+
+function nextQuestion() {
+  currentQuestionIndex++;
+
+  if (currentQuestionIndex < quizQuestions.length) {
+    showQuestion();
+  } else {
+    finishGame();
+  }
+}
+
+/* =====================================
+   ZAVRŠETAK IGRE
+===================================== */
+
+function finishGame() {
+  showScreen("finish");
+
+  let stars = "⭐";
+
+  if (score >= 120) stars = "⭐⭐⭐⭐⭐";
+  else if (score >= 100) stars = "⭐⭐⭐⭐";
+  else if (score >= 80) stars = "⭐⭐⭐";
+  else if (score >= 50) stars = "⭐⭐";
+  
+  let message = "Bravo! Nastavi da vježbaš i učiš engleski!";
+
+  if (score >= 120) {
+    message = "Fantastično! Ti si pravi mali detektiv! 🏆";
+  } else if (score >= 90) {
+    message = "Odličan rezultat! Ponosni smo na tebe! 🌟";
+  } else if (score >= 50) {
+    message = "Bravo! Svakim pokušajem postaješ sve bolji/a! 👏";
+  }
+
+  document.getElementById("finalMessage").textContent =
+    message + " Završio/la si oblast " +
+    categoryInfo[selectedCategory].title +
+    " za " + selectedGrade + ". razred.";
+
+  document.getElementById("finalStars").textContent = stars;
+  document.getElementById("finalScore").textContent = score;
+}
+
+/* =====================================
+   PONOVNA IGRA I PROMJENA OBLASTI
+===================================== */
+
+function playAgain() {
+  selectCategory(selectedCategory);
+}
+
+function changeCategory() {
+  showCategories();
+}
+
+</script>
+
+</body>
+</html>
