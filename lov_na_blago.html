@@ -15,18 +15,25 @@ h1{font-size:42px;color:#8a431f;margin:8px}
 button,select{font-size:17px;padding:12px;border:0;border-radius:12px;font-weight:bold;cursor:pointer}
 button{background:#ffbd38;color:#55300f;margin:5px}
 button:active{transform:translateY(2px)}
+button:disabled{opacity:.5;cursor:not-allowed}
 .choices{display:flex;justify-content:center;flex-wrap:wrap}
 .choices button{background:#d5edf0}
 .selected{outline:4px solid #55aeb1}
 .hidden{display:none!important}
-#hud{position:fixed;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;pointer-events:none}
+#hud{position:fixed;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;gap:6px;pointer-events:none}
 .pill{background:#fff8df;border:2px solid #a9642e;border-radius:30px;padding:8px;font-weight:bold}
-#hint{position:fixed;top:58px;left:50%;transform:translateX(-50%);background:#17324a;color:white;padding:8px;border-radius:10px}
+#hint{position:fixed;top:58px;left:50%;transform:translateX(-50%);background:#17324a;color:white;padding:8px;border-radius:10px;white-space:nowrap}
 .answers{display:flex;flex-wrap:wrap;justify-content:center}
 .answers button{background:white;border:2px solid #e5b45c}
-#feedback{font-weight:bold;min-height:25px}
+#feedback{font-weight:bold;min-height:25px;margin:10px}
 #touch{position:fixed;bottom:15px;left:15px;right:15px;display:flex;justify-content:space-between}
 .touchbtn{font-size:25px;width:60px;height:55px;background:#fff2cd;border:2px solid #a9642e;touch-action:none}
+@media(max-width:500px){
+ .card{padding:15px}
+ h1{font-size:32px}
+ .pill{font-size:13px;padding:6px}
+ #hint{font-size:12px}
+}
 </style>
 </head>
 <body>
@@ -38,7 +45,9 @@ button:active{transform:translateY(2px)}
  <span class="pill" id="lives">❤️❤️❤️</span>
  <span class="pill">🏴‍☠️ Lov na blago</span>
 </div>
+
 <div id="hint" class="hidden">← → kretanje · SPACE / ↑ skok</div>
+
 <div id="touch" class="hidden">
  <div>
   <button class="touchbtn" id="left">◀</button>
@@ -52,6 +61,7 @@ button:active{transform:translateY(2px)}
   <div style="font-size:55px">🏴‍☠️🗺️💎</div>
   <h1>Lov na blago</h1>
   <p><b>Trči, skači, skupljaj zlatnike i otključaj gusarske kapije!</b></p>
+
   <p>Razred:
    <select id="grade">
     <option value="1">1. razred</option>
@@ -60,12 +70,14 @@ button:active{transform:translateY(2px)}
     <option value="4">4. razred</option>
    </select>
   </p>
+
   <b>Izaberi predmet:</b>
   <div class="choices" id="topics">
    <button class="selected" data-topic="english">🇬🇧 Engleski</button>
    <button data-topic="math">➕ Matematika</button>
    <button data-topic="general">🌍 Opšte znanje</button>
   </div>
+
   <button id="startBtn">KRENI U AVANTURU! 🚀</button>
   <p>Računar: strelice ili A/D + SPACE.</p>
   <p>Telefon: koristi dugmad na ekranu.</p>
@@ -95,77 +107,101 @@ button:active{transform:translateY(2px)}
 <script>
 (()=>{
 const $=id=>document.getElementById(id);
-const canvas=$('game'),ctx=canvas.getContext('2d');
+const canvas=$('game');
+const ctx=canvas.getContext('2d');
+
 let W,H,dpr,topic='english',grade=3;
 let player,platforms=[],coins=[],gates=[],camera=0;
 let score=0,lives=3,paused=false,running=false;
 let keys={},last=0,world=2600;
 
 const questions={
-english:{
-1:[
-['What is “mačka”?',['cat','dog','sun'],'cat'],
-['What colour is grass?',['blue','green','red'],'green'],
-['What is “pas”?',['dog','bird','fish'],'dog']],
-2:[
-['I ___ happy.',['am','is','are'],'am'],
-['What is “knjiga”?',['book','pen','chair'],'book'],
-['Opposite of “big”?',['small','long','tall'],'small']],
-3:[
-['She ___ a student.',['is','are','am'],'is'],
-['Plural of “box”?',['boxs','boxes','boxies'],'boxes'],
-['“Under” means…',['ispod','iznad','pored'],'ispod']],
-4:[
-['They ___ playing.',['is','am','are'],'are'],
-['Past tense of “go”?',['goed','went','goes'],'went'],
-['“Between” means…',['između','iza','ispred'],'između']]
-},
-math:{
-1:[
-['Koliko je 3 + 2?',['4','5','6'],'5'],
-['Koliko je 7 − 4?',['2','3','4'],'3'],
-['Broj poslije 9?',['8','10','11'],'10']],
-2:[
-['Koliko je 8 + 7?',['14','15','16'],'15'],
-['Koliko je 18 − 9?',['8','9','10'],'9'],
-['Koliko je 5 × 2?',['7','10','12'],'10']],
-3:[
-['Koliko je 6 × 4?',['20','24','28'],'24'],
-['Koliko je 36 ÷ 6?',['5','6','7'],'6'],
-['Koliko je 125 + 25?',['140','150','160'],'150']],
-4:[
-['Koliko je 7 × 8?',['54','56','64'],'56'],
-['Koliko je 144 ÷ 12?',['10','12','14'],'12'],
-['Koliko je 250 − 75?',['175','185','200'],'175']]
-},
-general:{
-1:[
-['Koliko nogu ima pas?',['2','4','6'],'4'],
-['Poslije zime dolazi…',['ljeto','proljeće','jesen'],'proljeće'],
-['Čime vidimo?',['očima','ušima','rukama'],'očima']],
-2:[
-['Koja životinja daje mlijeko?',['krava','vuk','lisica'],'krava'],
-['Koliko dana ima sedmica?',['5','7','10'],'7'],
-['Na kojoj planeti živimo?',['Mars','Zemlja','Venera'],'Zemlja']],
-3:[
-['Glavni grad BiH?',['Mostar','Sarajevo','Banja Luka'],'Sarajevo'],
-['Koji organ pumpa krv?',['pluća','srce','želudac'],'srce'],
-['Voda se ledi na…',['0°C','20°C','100°C'],'0°C']],
-4:[
-['Najveći okean?',['Atlantski','Indijski','Tihi'],'Tihi'],
-['Koliko kontinenata ima?',['5','6','7'],'7'],
-['Zvijezda najbliža Zemlji?',['Sunce','Sirius','Polaris'],'Sunce']]
-}
+ english:{
+  1:[
+   ['What is “mačka”?',['cat','dog','sun'],'cat'],
+   ['What colour is grass?',['blue','green','red'],'green'],
+   ['What is “pas”?',['dog','bird','fish'],'dog'],
+   ['The ball is ___ the box.',['in','on','under'],'in']
+  ],
+  2:[
+   ['I ___ happy.',['am','is','are'],'am'],
+   ['What is “knjiga”?',['book','pen','chair'],'book'],
+   ['Opposite of “big”?',['small','long','tall'],'small'],
+   ['The book is ___ the table.',['under','on','in'],'on']
+  ],
+  3:[
+   ['She ___ a student.',['is','are','am'],'is'],
+   ['Plural of “box”?',['boxs','boxes','boxies'],'boxes'],
+   ['“Under” means…',['ispod','iznad','pored'],'ispod'],
+   ['The cat is ___ the chair.',['on','under','in'],'under'],
+   ['The pencil is ___ the bag.',['in','on','under'],'in']
+  ],
+  4:[
+   ['They ___ playing.',['is','am','are'],'are'],
+   ['Past tense of “go”?',['goed','went','goes'],'went'],
+   ['“Between” means…',['između','iza','ispred'],'između'],
+   ['The picture is ___ the wall.',['under','on','in'],'on'],
+   ['The shoes are ___ the bed.',['under','on','in'],'under']
+  ]
+ },
+ math:{
+  1:[
+   ['Koliko je 3 + 2?',['4','5','6'],'5'],
+   ['Koliko je 7 − 4?',['2','3','4'],'3'],
+   ['Broj poslije 9?',['8','10','11'],'10']
+  ],
+  2:[
+   ['Koliko je 8 + 7?',['14','15','16'],'15'],
+   ['Koliko je 18 − 9?',['8','9','10'],'9'],
+   ['Koliko je 5 × 2?',['7','10','12'],'10']
+  ],
+  3:[
+   ['Koliko je 6 × 4?',['20','24','28'],'24'],
+   ['Koliko je 36 ÷ 6?',['5','6','7'],'6'],
+   ['Koliko je 125 + 25?',['140','150','160'],'150']
+  ],
+  4:[
+   ['Koliko je 7 × 8?',['54','56','64'],'56'],
+   ['Koliko je 144 ÷ 12?',['10','12','14'],'12'],
+   ['Koliko je 250 − 75?',['175','185','200'],'175']
+  ]
+ },
+ general:{
+  1:[
+   ['Koliko nogu ima pas?',['2','4','6'],'4'],
+   ['Poslije zime dolazi…',['ljeto','proljeće','jesen'],'proljeće'],
+   ['Čime vidimo?',['očima','ušima','rukama'],'očima']
+  ],
+  2:[
+   ['Koja životinja daje mlijeko?',['krava','vuk','lisica'],'krava'],
+   ['Koliko dana ima sedmica?',['5','7','10'],'7'],
+   ['Na kojoj planeti živimo?',['Mars','Zemlja','Venera'],'Zemlja']
+  ],
+  3:[
+   ['Glavni grad BiH?',['Mostar','Sarajevo','Banja Luka'],'Sarajevo'],
+   ['Koji organ pumpa krv?',['pluća','srce','želudac'],'srce'],
+   ['Voda se ledi na…',['0°C','20°C','100°C'],'0°C']
+  ],
+  4:[
+   ['Najveći okean?',['Atlantski','Indijski','Tihi'],'Tihi'],
+   ['Koliko kontinenata ima?',['5','6','7'],'7'],
+   ['Zvijezda najbliža Zemlji?',['Sunce','Sirius','Polaris'],'Sunce']
+  ]
+ }
 };
 
 function resize(){
  dpr=Math.min(devicePixelRatio||1,2);
- W=innerWidth;H=innerHeight;
- canvas.width=W*dpr;canvas.height=H*dpr;
- canvas.style.width=W+'px';canvas.style.height=H+'px';
+ W=innerWidth;
+ H=innerHeight;
+ canvas.width=W*dpr;
+ canvas.height=H*dpr;
+ canvas.style.width=W+'px';
+ canvas.style.height=H+'px';
  ctx.setTransform(dpr,0,0,dpr,0,0);
 }
-addEventListener('resize',resize);resize();
+addEventListener('resize',resize);
+resize();
 
 function ground(){return H-88}
 
@@ -174,16 +210,16 @@ function setup(){
  let y=ground();
 
  platforms=[
- {x:0,y,w:460},
- {x:530,y,w:390},
- {x:1000,y,w:430},
- {x:1510,y,w:420},
- {x:2010,y,w:590},
- {x:300,y:y-105,w:120},
- {x:700,y:y-80,w:130},
- {x:1160,y:y-115,w:130},
- {x:1660,y:y-85,w:130},
- {x:2180,y:y-110,w:150}
+  {x:0,y,w:460},
+  {x:530,y,w:390},
+  {x:1000,y,w:430},
+  {x:1510,y,w:420},
+  {x:2010,y,w:590},
+  {x:300,y:y-105,w:120},
+  {x:700,y:y-80,w:130},
+  {x:1160,y:y-115,w:130},
+  {x:1660,y:y-85,w:130},
+  {x:2180,y:y-110,w:150}
  ];
 
  coins=[];
@@ -196,9 +232,9 @@ function setup(){
  }
 
  gates=[
- {x:850,open:false},
- {x:1450,open:false},
- {x:2030,open:false}
+  {x:850,open:false},
+  {x:1450,open:false},
+  {x:2030,open:false}
  ];
 
  player={
@@ -206,7 +242,11 @@ function setup(){
   vx:0,vy:0,ground:false,inv:0
  };
 
- camera=0;score=0;lives=3;hud();
+ camera=0;
+ score=0;
+ lives=3;
+ keys={};
+ hud();
 }
 
 function hud(){
@@ -217,13 +257,16 @@ function hud(){
 $('topics').onclick=e=>{
  let b=e.target.closest('button[data-topic]');
  if(!b)return;
+
  topic=b.dataset.topic;
- [...$('topics').children].forEach(x=>
-  x.classList.toggle('selected',x===b)
- );
+
+ [...$('topics').children].forEach(x=>{
+  x.classList.toggle('selected',x===b);
+ });
 };
 
 $('startBtn').onclick=begin;
+
 $('again').onclick=()=>{
  $('start').classList.remove('hidden');
  $('finish').classList.add('hidden');
@@ -232,19 +275,28 @@ $('again').onclick=()=>{
 function begin(){
  grade=+$('grade').value;
  setup();
- running=true;paused=false;
+
+ running=true;
+ paused=false;
+
  $('start').classList.add('hidden');
  $('finish').classList.add('hidden');
- ['hud','hint','touch'].forEach(id=>$ (id).classList.remove('hidden'));
+ $('quiz').classList.add('hidden');
+
+ ['hud','hint','touch'].forEach(id=>{
+  $(id).classList.remove('hidden');
+ });
+
  last=performance.now();
  requestAnimationFrame(loop);
 }
 
 function quiz(g){
  paused=true;
- let q=questions[topic][grade][
-  Math.floor(Math.random()*questions[topic][grade].length)
- ];
+
+ let list=questions[topic][grade];
+ let q=list[Math.floor(Math.random()*list.length)];
+
  $('qtext').textContent=q[0];
  $('answers').innerHTML='';
  $('feedback').textContent='';
@@ -259,24 +311,39 @@ function quiz(g){
  q[1].forEach(a=>{
   let b=document.createElement('button');
   b.textContent=a;
+
   b.onclick=()=>{
+   if(b.disabled)return;
+
    if(a===q[2]){
-    [...$('answers').children].forEach(x=>x.disabled=true);
+    [...$('answers').children].forEach(x=>{
+     x.disabled=true;
+    });
+
     $('feedback').textContent='✨ Tačno! Kapija je otključana!';
     $('feedback').style.color='green';
+
     g.open=true;
     $('continue').classList.remove('hidden');
    }else{
+    b.disabled=true;
     lives=Math.max(0,lives-1);
     hud();
-    $('feedback').textContent=lives?
-     'Nije tačno — izgubio/la si život. Pokušaj ponovo!':
-     'Nema više života. Pokušaj ponovo!';
-    $('feedback').style.color='red';
 
-    if(!lives){
+    if(lives>0){
+     $('feedback').textContent='Nije tačno! Izgubio/la si jedan život. Pokušaj ponovo!';
+     $('feedback').style.color='red';
+    }else{
+     [...$('answers').children].forEach(x=>{
+      x.disabled=true;
+     });
+
+     $('feedback').textContent='Nema više života!';
+     $('feedback').style.color='red';
+
      $('continue').textContent='POČNI PONOVO';
      $('continue').classList.remove('hidden');
+
      $('continue').onclick=()=>{
       $('quiz').classList.add('hidden');
       begin();
@@ -284,36 +351,50 @@ function quiz(g){
     }
    }
   };
+
   $('answers').appendChild(b);
  });
+
  $('quiz').classList.remove('hidden');
 }
 
 function finish(win){
  running=false;
- ['hud','hint','touch'].forEach(id=>$ (id).classList.add('hidden'));
+
+ ['hud','hint','touch'].forEach(id=>{
+  $(id).classList.add('hidden');
+ });
+
  $('finishTitle').textContent=win?
   'Blago je tvoje!':'Pokušaj ponovo, kapetane!';
+
  $('finishText').textContent=win?
   'Pronašao/la si blago i sakupio/la '+score+' zlatnika!':
   'Sakupio/la si '+score+' zlatnika. Pokušaj ponovo!';
+
  $('finish').classList.remove('hidden');
 }
 
 function hurt(){
  if(player.inv>0)return;
+
  lives--;
  player.inv=1.3;
  player.vy=-5;
  hud();
- if(lives<=0)finish(false);
+
+ if(lives<=0){
+  finish(false);
+ }
 }
 
 function draw(){
  let y=ground();
+
  let sky=ctx.createLinearGradient(0,0,0,H);
  sky.addColorStop(0,'#65d4e6');
  sky.addColorStop(1,'#e3f8c7');
+
  ctx.fillStyle=sky;
  ctx.fillRect(0,0,W,H);
 
@@ -323,8 +404,10 @@ function draw(){
  ctx.fill();
 
  ctx.fillStyle='#78bd83';
+
  for(let i=0;i<5;i++){
   let x=((i*370-camera*.25)%(W+250)+W+250)%(W+250)-80;
+
   ctx.beginPath();
   ctx.ellipse(x,y-45,145,42,0,Math.PI,0);
   ctx.fill();
@@ -336,16 +419,19 @@ function draw(){
  platforms.forEach(p=>{
   ctx.fillStyle='#9a6134';
   ctx.fillRect(p.x-camera,p.y,p.w,Math.max(0,y+100-p.y));
+
   ctx.fillStyle='#55a84d';
   ctx.fillRect(p.x-camera,p.y,p.w,10);
  });
 
  coins.forEach(o=>{
   if(o.taken)return;
+
   ctx.fillStyle='#ffca35';
   ctx.beginPath();
   ctx.arc(o.x-camera,o.y,10,0,7);
   ctx.fill();
+
   ctx.strokeStyle='#a66a16';
   ctx.lineWidth=2;
   ctx.stroke();
@@ -353,35 +439,50 @@ function draw(){
 
  gates.forEach(g=>{
   if(g.open)return;
+
   let x=g.x-camera;
+
   ctx.fillStyle='#744321';
   ctx.fillRect(x-7,y-92,14,92);
   ctx.fillRect(x+43,y-92,14,92);
+
   ctx.fillStyle='#d28a35';
   ctx.fillRect(x-7,y-92,57,12);
+
   ctx.fillStyle='#f5d28a';
-  for(let k=0;k<4;k++)ctx.fillRect(x+4+k*10,y-75,5,55);
+  for(let k=0;k<4;k++){
+   ctx.fillRect(x+4+k*10,y-75,5,55);
+  }
+
   ctx.font='20px sans-serif';
   ctx.fillText('🔒',x+7,y-99);
  });
 
- let p=player,x=p.x-camera,py=p.y;
+ let p=player;
+ let x=p.x-camera;
+ let py=p.y;
+
  if(!(p.inv>0&&Math.floor(performance.now()/100)%2===0)){
   ctx.fillStyle='#53331e';
   ctx.fillRect(x+4,py+38,12,12);
   ctx.fillRect(x+22,py+38,12,12);
+
   ctx.fillStyle='#e9ad75';
   ctx.beginPath();
   ctx.arc(x+18,py+14,13,0,7);
   ctx.fill();
+
   ctx.fillStyle='#242b35';
   ctx.fillRect(x+5,py+3,26,6);
   ctx.fillRect(x+10,py-3,17,7);
+
   ctx.fillStyle='#b8342c';
   ctx.fillRect(x+4,py+25,29,17);
+
   ctx.fillStyle='white';
   ctx.fillRect(x+12,py+11,3,3);
   ctx.fillRect(x+23,py+11,3,3);
+
   ctx.font='18px sans-serif';
   ctx.fillText('🏴‍☠️',x-2,py-7);
  }
@@ -394,18 +495,27 @@ function draw(){
 
 function loop(now){
  if(!running)return;
+
  let dt=Math.min((now-last)/1000,.035);
  last=now;
+
  if(!paused)update(dt);
+
  draw();
- if(running)requestAnimationFrame(loop);
+
+ if(running){
+  requestAnimationFrame(loop);
+ }
 }
 
 function update(dt){
  let p=player;
+
  let dir=(keys.right?1:0)-(keys.left?1:0);
+
  p.vx=dir*245;
  p.x=Math.max(0,Math.min(world-p.w,p.x+p.vx*dt));
+
  p.vy+=1450*dt;
  p.y+=p.vy*dt;
  p.ground=false;
@@ -414,6 +524,7 @@ function update(dt){
   if(p.x+p.w>q.x&&p.x<q.x+q.w&&
      p.y+p.h>=q.y&&
      p.y+p.h-p.vy*dt<=q.y&&p.vy>=0){
+
    p.y=q.y-p.h;
    p.vy=0;
    p.ground=true;
@@ -422,15 +533,23 @@ function update(dt){
 
  if(p.y>H+60){
   hurt();
+
+  if(lives<=0)return;
+
   p.x=Math.max(30,p.x-90);
   p.y=ground()-100;
+  p.vy=0;
+  p.ground=false;
  }
 
- if(p.inv>0)p.inv-=dt;
+ if(p.inv>0){
+  p.inv-=dt;
+ }
 
  coins.forEach(o=>{
   if(!o.taken&&Math.abs((p.x+p.w/2)-o.x)<25&&
      Math.abs((p.y+p.h/2)-o.y)<35){
+
    o.taken=true;
    score++;
    hud();
@@ -440,13 +559,18 @@ function update(dt){
  for(let g of gates){
   if(!g.open&&p.x+p.w>g.x-12&&
      p.x<g.x+40&&p.y+p.h>ground()-110){
+
    p.x=g.x-p.w-12;
    quiz(g);
    break;
   }
  }
 
- if(gates.every(g=>g.open)&&p.x>world-160)finish(true);
+ if(gates.every(g=>g.open)&&p.x>world-160){
+  finish(true);
+  return;
+ }
+
  camera=Math.max(0,Math.min(world-W,p.x-W*.36));
 }
 
@@ -459,32 +583,49 @@ function jump(){
 
 addEventListener('keydown',e=>{
  let k=e.key.toLowerCase();
- if(['arrowleft','arrowright','arrowup',' ','a','d','w'].includes(k))e.preventDefault();
+
+ if(['arrowleft','arrowright','arrowup',' ','a','d','w'].includes(k)){
+  e.preventDefault();
+ }
+
  if(k==='arrowleft'||k==='a')keys.left=true;
  if(k==='arrowright'||k==='d')keys.right=true;
- if(k===' '||k==='arrowup'||k==='w')jump();
+
+ if(k===' '||k==='arrowup'||k==='w'){
+  jump();
+ }
 });
 
 addEventListener('keyup',e=>{
  let k=e.key.toLowerCase();
+
  if(k==='arrowleft'||k==='a')keys.left=false;
  if(k==='arrowright'||k==='d')keys.right=false;
 });
 
 function hold(id,key){
  let b=$(id);
+
  b.addEventListener('pointerdown',e=>{
-  e.preventDefault();keys[key]=true;
+  e.preventDefault();
+  keys[key]=true;
  });
- ['pointerup','pointerleave','pointercancel'].forEach(ev=>
-  b.addEventListener(ev,()=>keys[key]=false)
- );
+
+ ['pointerup','pointerleave','pointercancel'].forEach(ev=>{
+  b.addEventListener(ev,()=>{
+   keys[key]=false;
+  });
+ });
 }
+
 hold('left','left');
 hold('right','right');
+
 $('jump').addEventListener('pointerdown',e=>{
- e.preventDefault();jump();
+ e.preventDefault();
+ jump();
 });
+
 })();
 </script>
 </body>
