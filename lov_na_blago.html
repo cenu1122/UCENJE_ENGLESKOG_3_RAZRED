@@ -78,6 +78,11 @@ button:disabled{opacity:.5;cursor:not-allowed}
    <button data-topic="general">🌍 Opšte znanje</button>
   </div>
 
+<p><b>Izaberi oblast pitanja:</b></p>
+<select id="area" style="width:100%;max-width:350px">
+ <option value="all">Sve oblasti</option>
+</select>
+  
   <button id="startBtn">KRENI U AVANTURU! 🚀</button>
   <p>Računar: strelice ili A/D + SPACE.</p>
   <p>Telefon: koristi dugmad na ekranu.</p>
@@ -115,6 +120,110 @@ let player,platforms=[],coins=[],gates=[],camera=0;
 let score=0,lives=3,paused=false,running=false;
 let keys={},last=0,world=2600;
 
+let selectedArea = 'all';
+
+const areaOptions = {
+ english: [
+  ['all','Sve oblasti'],
+  ['in_on_under','IN / ON / UNDER'],
+  ['reading','Čitanje s razumijevanjem'],
+  ['vocabulary','Rječnik – riječi'],
+  ['grammar','Gramatika']
+ ],
+ math: [
+  ['all','Sve oblasti'],
+  ['addition','Sabiranje i oduzimanje'],
+  ['multiplication','Množenje i dijeljenje']
+ ],
+ general: [
+  ['all','Sve oblasti'],
+  ['nature','Priroda i ljudsko tijelo'],
+  ['geography','Geografija i svijet']
+ ]
+};
+
+function updateAreaOptions(){
+ const select = $('area');
+ select.innerHTML = '';
+
+ areaOptions[topic].forEach(item=>{
+  const option = document.createElement('option');
+  option.value = item[0];
+  option.textContent = item[1];
+  select.appendChild(option);
+ });
+
+ selectedArea = 'all';
+ select.value = 'all';
+}
+
+function questionArea(q){
+ if(q[3]) return q[3];
+
+ const text = q[0].toLowerCase();
+
+ if(topic === 'english'){
+  if(
+   text.includes('the ball is') ||
+   text.includes('the book is') ||
+   text.includes('the cat is') ||
+   text.includes('the pencil is') ||
+   text.includes('the picture is') ||
+   text.includes('the shoes are') ||
+   text.includes('under')
+  ) return 'in_on_under';
+
+  if(
+   text.includes('what is') ||
+   text.includes('what colour') ||
+   text.includes('opposite') ||
+   text.includes('plural')
+  ) return 'vocabulary';
+
+  return 'grammar';
+ }
+
+ if(topic === 'math'){
+  if(text.includes('×') || text.includes('÷')) {
+   return 'multiplication';
+  }
+  return 'addition';
+ }
+
+ if(topic === 'general'){
+  if(
+   text.includes('okean') ||
+   text.includes('kontinent') ||
+   text.includes('planeti') ||
+   text.includes('grad') ||
+   text.includes('zemlja')
+  ) return 'geography';
+
+  return 'nature';
+ }
+
+ return 'all';
+}
+
+const readingQuestions = {
+  1: [
+    ['Tom has a cat. The cat is black. What colour is the cat?', ['Black','White','Brown'], 'Black'],
+    ['Ana has a red ball. What does Ana have?', ['A doll','A red ball','A book'], 'A red ball']
+  ],
+  2: [
+    ['Mark has a dog. What does he give his dog?', ['Food','A toy','A book'], 'Food'],
+    ['Sara goes to school by bus. How does Sara go to school?', ['By car','By bus','On foot'], 'By bus']
+  ],
+  3: [
+    ['Emma has two brothers and one sister. How many brothers does she have?', ['One','Two','Three'], 'Two'],
+    ['Peter gets up at seven. When does Peter get up?', ['At six','At seven','At eight'], 'At seven']
+  ],
+  4: [
+    ['Lucy takes Max to the park every afternoon. Where does she take Max?', ['To school','To the park','To the shop'], 'To the park'],
+    ['The Earth goes around the Sun. What does the Earth go around?', ['The Moon','Mars','The Sun'], 'The Sun']
+  ]
+};
+ 
 const questions={
  english:{
   1:[
@@ -144,6 +253,10 @@ const questions={
    ['The shoes are ___ the bed.',['under','on','in'],'under']
   ]
  },
+
+ 
+
+
  math:{
   1:[
    ['Koliko je 3 + 2?',['4','5','6'],'5'],
@@ -263,6 +376,12 @@ $('topics').onclick=e=>{
  [...$('topics').children].forEach(x=>{
   x.classList.toggle('selected',x===b);
  });
+
+ updateAreaOptions();
+};
+
+$('area').onchange = e=>{
+ selectedArea = e.target.value;
 };
 
 $('startBtn').onclick=begin;
@@ -290,11 +409,40 @@ function begin(){
  last=performance.now();
  requestAnimationFrame(loop);
 }
+function begin(){
+ grade=+$('grade').value;
+ selectedArea=$('area').value;
+ setup();
 
 function quiz(g){
  paused=true;
 
- let list=questions[topic][grade];
+ let list = [...questions[topic][grade]];
+
+ if(topic === 'english'){
+  list = list.concat(
+   readingQuestions[grade].map(q=>[q[0],q[1],q[2],'reading'])
+  );
+ }
+
+ if(selectedArea !== 'all'){
+  list = list.filter(q=>questionArea(q) === selectedArea);
+ }
+
+ if(list.length === 0){
+  $('qtext').textContent='Nema pitanja za ovu oblast.';
+  $('answers').innerHTML='';
+  $('feedback').textContent='Izaberi drugu oblast.';
+  $('continue').textContent='NASTAVI';
+  $('continue').classList.remove('hidden');
+  $('continue').onclick=()=>{
+   $('quiz').classList.add('hidden');
+   paused=false;
+  };
+  $('quiz').classList.remove('hidden');
+  return;
+ }
+
  let q=list[Math.floor(Math.random()*list.length)];
 
  $('qtext').textContent=q[0];
@@ -316,13 +464,9 @@ function quiz(g){
    if(b.disabled)return;
 
    if(a===q[2]){
-    [...$('answers').children].forEach(x=>{
-     x.disabled=true;
-    });
-
+    [...$('answers').children].forEach(x=>x.disabled=true);
     $('feedback').textContent='✨ Tačno! Kapija je otključana!';
     $('feedback').style.color='green';
-
     g.open=true;
     $('continue').classList.remove('hidden');
    }else{
@@ -334,13 +478,9 @@ function quiz(g){
      $('feedback').textContent='Nije tačno! Izgubio/la si jedan život. Pokušaj ponovo!';
      $('feedback').style.color='red';
     }else{
-     [...$('answers').children].forEach(x=>{
-      x.disabled=true;
-     });
-
+     [...$('answers').children].forEach(x=>x.disabled=true);
      $('feedback').textContent='Nema više života!';
      $('feedback').style.color='red';
-
      $('continue').textContent='POČNI PONOVO';
      $('continue').classList.remove('hidden');
 
@@ -357,6 +497,7 @@ function quiz(g){
 
  $('quiz').classList.remove('hidden');
 }
+
 
 function finish(win){
  running=false;
@@ -625,7 +766,7 @@ $('jump').addEventListener('pointerdown',e=>{
  e.preventDefault();
  jump();
 });
-
+updateAreaOptions();
 })();
 </script>
 </body>
