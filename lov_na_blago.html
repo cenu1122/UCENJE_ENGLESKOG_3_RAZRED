@@ -393,6 +393,8 @@ $('again').onclick=()=>{
 
 function begin(){
  grade=+$('grade').value;
+ selectedArea=$('area').value;
+
  setup();
 
  running=true;
@@ -409,10 +411,6 @@ function begin(){
  last=performance.now();
  requestAnimationFrame(loop);
 }
-function begin(){
- grade=+$('grade').value;
- selectedArea=$('area').value;
- setup();
 
 function quiz(g){
  paused=true;
