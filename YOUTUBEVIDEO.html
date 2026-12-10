@@ -315,6 +315,11 @@ footer {
 // YOUTUBE PLAYER
 // =====================================
 
+
+// =====================================
+// YOUTUBE PLAYER - POPRAVLJENA VERZIJA
+// =====================================
+
 let player = null;
 let playerReady = false;
 let pendingVideoId = null;
@@ -323,20 +328,25 @@ function setPlayerStatus(message) {
   document.getElementById("playerStatus").textContent = message;
 }
 
-// Ovu funkciju poziva YouTube API kada se učita.
+// YouTube poziva ovu funkciju kada se API učita.
 
 function onYouTubeIframeAPIReady() {
 
+  if (player) return;
+
   player = new YT.Player("player", {
+
     width: "100%",
     height: "100%",
 
- playerVars: {
-    playsinline: 1,
-    rel: 0,
-    enablejsapi: 1,
-   origin: window.location.origin
-},
+    playerVars: {
+      autoplay: 0,
+      controls: 1,
+      playsinline: 1,
+      rel: 0,
+      enablejsapi: 1,
+      origin: window.location.origin
+    },
 
     events: {
 
@@ -344,10 +354,9 @@ function onYouTubeIframeAPIReady() {
 
         playerReady = true;
 
-        setPlayerStatus("✅ YouTube player je spreman. Izaberi crtani film.");
-
-        // Ako je dijete izabralo video prije završetka učitavanja,
-        // sada ga automatski učitavamo.
+        setPlayerStatus(
+          "✅ YouTube player je spreman. Izaberi crtani film."
+        );
 
         if (pendingVideoId) {
           const videoId = pendingVideoId;
@@ -357,35 +366,47 @@ function onYouTubeIframeAPIReady() {
 
       },
 
-      onError: function(event) {
+      onStateChange: function(event) {
 
-        const kod = event.data;
-
-        let poruka = "";
-
-        if (kod === 101 || kod === 150) {
-          poruka = "Vlasnik videa ne dozvoljava prikaz na ovoj stranici.";
-        } else if (kod === 100) {
-          poruka = "Video je obrisan, privatan ili nedostupan.";
-        } else if (kod === 153) {
-          poruka = "YouTube ne prepoznaje stranicu koja prikazuje video.";
-        } else if (kod === 2) {
-          poruka = "ID videa nije ispravan.";
-        } else if (kod === 5) {
-          poruka = "YouTube ne može pokrenuti ovaj video.";
-        } else {
-          poruka = "Došlo je do YouTube greške.";
+        if (event.data === YT.PlayerState.PLAYING) {
+          setPlayerStatus("▶️ Video se reproducira.");
         }
 
-        setPlayerStatus("❌ YouTube greška " + kod + ": " + poruka);
+        if (event.data === YT.PlayerState.PAUSED) {
+          setPlayerStatus("⏸ Video je pauziran.");
+        }
 
-        alert(
-          "YouTube greška broj: " + kod + "\n\n" + poruka
+        if (event.data === YT.PlayerState.ENDED) {
+          setPlayerStatus("⏹ Video je završen.");
+        }
+
+      },
+
+      onError: function(event) {
+
+        const messages = {
+          2: "ID videa nije ispravan.",
+          5: "YouTube ne može pokrenuti ovaj video.",
+          100: "Video je obrisan, privatan ili nedostupan.",
+          101: "Vlasnik ne dozvoljava ugrađivanje ovog videa.",
+          150: "Vlasnik ne dozvoljava ugrađivanje ovog videa.",
+          153: "YouTube ne dobija ispravne podatke o stranici."
+        };
+
+        const message =
+          messages[event.data] ||
+          "Došlo je do YouTube greške.";
+
+        setPlayerStatus(
+          "❌ YouTube greška " + event.data + ": " + message
         );
+
+        console.error("YouTube Player Error:", event.data);
 
       }
 
     }
+
   });
 
 }
@@ -407,9 +428,12 @@ function playSelectedVideo(videoId) {
 
     pendingVideoId = videoId;
 
-    setPlayerStatus("⏳ Video će se pokrenuti čim se player učita.");
+    setPlayerStatus(
+      "⏳ Čekam da se YouTube player učita..."
+    );
 
     return;
+
   }
 
   player.loadVideoById({
@@ -417,6 +441,7 @@ function playSelectedVideo(videoId) {
   });
 
   setPlayerStatus("▶️ Učitavam izabrani crtani film...");
+
 }
 
 
@@ -425,9 +450,15 @@ function chooseCartoon(videoId) {
 }
 
 
+// =====================================
+// UČITAVANJE YOUTUBE LINKA
+// =====================================
+
 function loadVideo() {
 
-  const url = document.getElementById("youtubeUrl").value.trim();
+  const url = document
+    .getElementById("youtubeUrl")
+    .value.trim();
 
   let videoId = "";
 
@@ -435,13 +466,15 @@ function loadVideo() {
 
     const parsed = new URL(url);
 
-    if (parsed.hostname === "youtu.be") {
+    const hostname = parsed.hostname.replace(/^www\./, "");
 
-      videoId = parsed.pathname.slice(1);
+    if (hostname === "youtu.be") {
+
+      videoId = parsed.pathname.split("/")[1] || "";
 
     } else if (
-      parsed.hostname === "youtube.com" ||
-      parsed.hostname.endsWith(".youtube.com")
+      hostname === "youtube.com" ||
+      hostname === "m.youtube.com"
     ) {
 
       if (parsed.pathname === "/watch") {
@@ -456,9 +489,10 @@ function loadVideo() {
         videoId = parsed.pathname.split("/")[2] || "";
 
       }
+
     }
 
-  } catch (e) {
+  } catch (error) {
 
     alert("Unesi ispravan YouTube link.");
     return;
@@ -471,6 +505,14 @@ function loadVideo() {
     return;
 
   }
+
+  playSelectedVideo(videoId);
+
+}
+
+
+
+
 
   playSelectedVideo(videoId);
 }
