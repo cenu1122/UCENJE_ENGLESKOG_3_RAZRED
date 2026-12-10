@@ -1,375 +1,376 @@
+
 <!DOCTYPE html>
 <html lang="bs">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Engleski kroz igru!</title>
-<style>
-:root { --blue: #315bea; --ink: #202747; --bg: #f4f6ff; }
-* { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); font-family: Arial, sans-serif; color: var(--ink); }
-header { background: linear-gradient(120deg,#315bea,#8b5ce8); color: white; padding: 28px 16px; text-align: center; }
-header h1 { margin: 0 0 10px; font-size: clamp(26px,5vw,42px); }
-main { max-width: 1000px; margin: auto; padding: 18px; }
-.stats { display: flex; gap: 12px; margin-bottom: 20px; flex-wrap: wrap; }
-.stat { flex: 1; min-width: 130px; background: white; border-radius: 16px; padding: 15px; text-align: center; box-shadow: 0 3px 12px #26346a12; }
-.stat strong { display: block; font-size: 20px; color: var(--blue); margin-bottom: 5px; }
-.lessons { display: grid; grid-template-columns: repeat(auto-fit,minmax(145px,1fr)); gap: 12px; }
-.lesson { border: 0; background: white; border-radius: 18px; padding: 20px 10px; text-align: center; cursor: pointer; box-shadow: 0 3px 12px #26346a12; color: var(--ink); font-size: 16px; }
-.lesson:hover { transform: translateY(-2px); }
-.emoji { display: block; font-size: 34px; margin-bottom: 10px; }
-.panel { background: white; border-radius: 20px; padding: 22px; margin-top: 20px; box-shadow: 0 3px 15px #26346a12; }
-.hidden { display: none !important; }
-.word { background: #f0f3ff; border-radius: 16px; padding: 16px; margin: 12px 0; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-.word b { font-size: 21px; }
-button, input { font: inherit; }
-button { touch-action: manipulation; }
-.action { background: var(--blue); color: white; border: 0; border-radius: 12px; padding: 13px 16px; cursor: pointer; font-weight: bold; margin: 4px 3px 4px 0; text-decoration: none; display: inline-block; text-align: center; }
-.sound { border: 0; background: #e6ebff; border-radius: 12px; padding: 11px 13px; cursor: pointer; }
-.extra-modes { display: flex; gap: 10px; margin: 20px 0; flex-wrap: wrap; }
-#question { font-size: 22px; font-weight: bold; margin: 18px 0; }
-.answers { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.answer { padding: 15px; border: 2px solid #e0e5fa; border-radius: 12px; background: white; cursor: pointer; font-size: 16px; }
-.answer:disabled { cursor: default; }
-#feedback { font-weight: bold; min-height: 28px; margin: 15px 0; line-height: 1.5; }
-#typingWord { font-size: 30px; font-weight: bold; text-align: center; background: #f0f3ff; border-radius: 16px; padding: 22px; margin: 15px 0; }
-#typedAnswer { width: 100%; padding: 14px; border: 2px solid #dce2f7; border-radius: 12px; margin: 10px 0; font-size: 18px; }
-footer { text-align: center; color: #6b7190; padding: 25px; }
-@media(max-width:450px) { main { padding: 12px; } .answers { grid-template-columns: 1fr; } }
-</style>
-<!-- Supabase skripta -->
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Crtani + Engleski za djecu</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #101827;
+      color: #fff;
+    }
+
+    header {
+      text-align: center;
+      padding: 35px 15px;
+      background: linear-gradient(135deg, #2563eb, #7c3aed);
+    }
+
+    header h1 { margin: 0 0 10px; }
+    header p { margin: 0; }
+
+    main {
+      max-width: 1100px;
+      margin: auto;
+      padding: 20px;
+    }
+
+    h2 { color: #93c5fd; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 18px;
+    }
+
+    .card {
+      background: #1e293b;
+      padding: 20px;
+      border-radius: 15px;
+      border: 1px solid #334155;
+    }
+
+    .card h3 { margin-top: 0; }
+
+    a, button {
+      display: inline-block;
+      background: #2563eb;
+      color: white;
+      padding: 11px 16px;
+      border: 0;
+      border-radius: 9px;
+      text-decoration: none;
+      cursor: pointer;
+      font-size: 15px;
+      margin: 5px 3px 5px 0;
+    }
+
+    a:hover, button:hover { background: #1d4ed8; }
+
+    input, select {
+      width: 100%;
+      padding: 12px;
+      margin: 8px 0;
+      border-radius: 8px;
+      border: 1px solid #64748b;
+      font-size: 16px;
+    }
+
+    .video-box {
+      position: relative;
+      width: 100%;
+      padding-bottom: 56.25%;
+      margin-top: 15px;
+      background: #000;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .video-box iframe {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      left: 0;
+      top: 0;
+    }
+
+    .quiz {
+      background: #172554;
+      border: 1px solid #3b82f6;
+      padding: 20px;
+      border-radius: 15px;
+      margin-top: 15px;
+    }
+
+    #questionArea { display: none; }
+
+    #feedback { font-weight: bold; }
+
+    footer {
+      text-align: center;
+      padding: 25px;
+      color: #94a3b8;
+    }
+
+    .small { color: #cbd5e1; font-size: 14px; }
+  </style>
 </head>
+
 <body>
+
 <header>
-  <h1>🌟 Engleski kroz igru!</h1>
-  <p>Learn English with fun — Uči engleski kroz zabavu!</p>
+  <h1>🎬 Crtani + Engleski</h1>
+  <p>Gledaj crtane filmove, igraj igre i uči engleski!</p>
 </header>
+
 <main>
-  <div class="stats">
-    <div class="stat"><strong id="points">0 ⭐</strong>Bodovi</div>
-    <div class="stat"><strong id="done">0 / 0</strong>Završene lekcije</div>
-    <div class="stat"><strong id="streak">🔥 0 dana</strong>Niz učenja</div>
-    <div class="stat"><strong id="badgeLevel">🥉 Brončani</strong>Nivo</div>
-  </div>
 
-  <div class="extra-modes">
-    <a href="in_at_under.html" class="action"
-   style="background:#16a085;">
-   📍 IN, AT & UNDER – Vježbaj!
-</a>
-    <a href="dnevni_izazov.html" class="action">🎯 Dnevni izazov</a>
-    <a href="spajanje.html" class="action">🧩 Igra spajanja</a>
-    <a href="roditelji.html" class="action" style="background:#8b5ce8;">👨‍👩‍👧 Pregled za roditelje</a>
-  </div>
+  <section>
+    <h2>🎮 Igre za djecu</h2>
 
-  <h2>📚 Izaberi lekciju</h2>
-  <p>Klikni na temu, nauči riječi i isprobaj svoje znanje!</p>
-  <div class="lessons" id="lessons"></div>
+    <div class="grid">
+      <div class="card">
+        <h3>🔎 Pronađi uljeza</h3>
+        <p>Pronađi sliku ili riječ koja ne pripada grupi.</p>
+        <a href="pronadji-uljeza.html">Pokreni igru</a>
+      </div>
 
-  <section class="panel hidden" id="study">
-    <h2 id="lessonTitle">Lekcija</h2>
-    <p id="lessonIntro"></p>
-    <div id="words"></div>
-    <button class="action" id="startQuiz">🎯 Započni kviz</button>
-    <button class="sound" id="wellDone">🔊 Well done!</button>
-    <button class="sound" id="backHome">← Sve lekcije</button>
-  </section>
-
-  <section class="panel hidden" id="quiz">
-    <h2>🧠 Vrijeme za kviz!</h2>
-    <div id="question"></div>
-    <div class="answers" id="answers"></div>
-    <div id="typingArea" class="hidden">
-      <div id="typingWord"></div>
-      <label for="typedAnswer"><b>✍️ Napiši riječ na engleskom:</b></label>
-      <input id="typedAnswer" type="text" placeholder="Upiši riječ na engleskom..." autocomplete="off">
-      <button class="action" id="checkTyped">Provjeri odgovor ✓</button>
+      <div class="card">
+        <h3>💎 Traži blago</h3>
+        <p>Rješavaj zadatke i pronađi skriveno blago.</p>
+        <a href="trazi-blago.html">Pokreni igru</a>
+      </div>
     </div>
-    <div id="feedback" aria-live="polite"></div>
-    <button class="action hidden" id="next">Sljedeće ➜</button>
-    <button class="sound" id="backFromQuiz">← Sve lekcije</button>
   </section>
+
+  <section>
+    <h2>📺 Crtani filmovi</h2>
+
+    <div class="grid">
+      <div class="card">
+        <h3>🐱 Tom i Jerry</h3>
+        <p>Pretraži crtane epizode na YouTubeu.</p>
+        <a href="https://www.youtube.com/results?search_query=Tom+and+Jerry+cartoons"
+           target="_blank" rel="noopener">Gledaj</a>
+      </div>
+
+      <div class="card">
+        <h3>🐆 Pink Panther</h3>
+        <p>Pogledaj avanture Pink Panthera.</p>
+        <a href="https://www.youtube.com/results?search_query=Pink+Panther+cartoons"
+           target="_blank" rel="noopener">Gledaj</a>
+      </div>
+
+      <div class="card">
+        <h3>🐻 Leteći medvjedići</h3>
+        <p>Pronađi epizode omiljenog crtanog filma.</p>
+        <a href="https://www.youtube.com/results?search_query=Lete%C4%87i+medvjedi%C4%87i"
+           target="_blank" rel="noopener">Gledaj</a>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>▶️ Pusti YouTube video</h2>
+
+    <div class="card">
+      <p>Unesi YouTube link i pokušaj gledati video na ovoj stranici.</p>
+
+      <input id="youtubeUrl" type="url"
+             placeholder="Zalijepi YouTube link ovdje">
+
+      <button onclick="loadVideo()">Pusti video</button>
+
+      <div class="video-box">
+        <iframe id="videoFrame"
+          src=""
+          title="YouTube video"
+          allowfullscreen
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture">
+        </iframe>
+      </div>
+
+      <p class="small">
+        Neki YouTube videozapisi ne dozvoljavaju prikaz na drugim stranicama.
+        U tom slučaju otvori ih direktno na YouTubeu.
+      </p>
+    </div>
+  </section>
+
+  <section>
+    <h2>🇬🇧 Nauči engleski</h2>
+
+    <div class="quiz">
+      <p>Izaberi razred:</p>
+
+      <select id="grade">
+        <option value="1">1. razred</option>
+        <option value="2">2. razred</option>
+        <option value="3">3. razred</option>
+      </select>
+
+      <button onclick="startQuiz()">Pokreni pitanja</button>
+
+      <p id="timer">Sljedeće pitanje za: 60 sekundi</p>
+      <p>Osvojeni bodovi: <strong id="score">0</strong></p>
+
+      <div id="questionArea">
+        <h3 id="question"></h3>
+        <div id="answers"></div>
+        <p id="feedback"></p>
+        <button onclick="nextQuestion()">Nastavi</button>
+      </div>
+    </div>
+  </section>
+
 </main>
-<footer>💛 Mali koraci, velike riječi! Keep learning!</footer>
+
+<footer>
+  <p>© 2026 Crtani + Engleski | Učenje kroz zabavu ❤️</p>
+</footer>
 
 <script>
-// Supabase konekcija sa tvojim podacima
-const SUPABASE_URL = 'https://lvvidixbdtdjfwxxxqzr.supabase.co';
-const SUPABASE_KEY = 'sb_publishable_DMELD0DRGcKD9u12lowjgw_sPBaLqhT';
+  // YouTube video
+  function loadVideo() {
+    const url = document.getElementById("youtubeUrl").value.trim();
 
-const { createClient } = supabase;
-const _supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
-
-let lessons = [];
-let current = null, questions = [], qIndex = 0, sessionScore = 0, waiting = false, points = 0, completed = [];
-const $ = id => document.getElementById(id);
-
-
-async function loadLessonsFromSupabase() {
-    const lessonGrid = $("lessons");
-    lessonGrid.innerHTML = "<p>⏳ Učitavam lekcije...</p>";
+    let videoId = "";
 
     try {
-        const { data, error } = await _supabase
-            .from("LESSONS")
-            .select("*")
-            .order("id", { ascending: true });
+      const parsed = new URL(url);
 
-        if (error) throw error;
-
-        console.log("Podaci iz baze:", data);
-
-        const grouped = new Map();
-
-        for (const row of data || []) {
-            const get = (...keys) => {
-                const key = Object.keys(row).find(k =>
-                    keys.some(name => name.toLowerCase() === k.toLowerCase())
-                );
-                return key && row[key] != null
-                    ? String(row[key]).trim()
-                    : "";
-            };
-
-            const name = get("NAZIV");
-            const english = get("LEKCIJE");
-            const bosnian = get("PREVOD");
-
-            if (!name || !english || !bosnian) {
-                console.warn("Nedostaje podatak:", row);
-                continue;
-            }
-
-            const id = name.toLocaleLowerCase("bs")
-                .normalize("NFD")
-                .replace(/[\u0300-\u036f]/g, "")
-                .replace(/đ/g, "d")
-                .replace(/[^a-z0-9]+/g, "_")
-                .replace(/^_+|_+$/g, "");
-
-            if (!grouped.has(id)) {
-                grouped.set(id, {
-                    id,
-                    name,
-                    emoji: "📚",
-                    intro: "Nauči riječi za temu: " + name,
-                    words: []
-                });
-            }
-
-            const words = grouped.get(id).words;
-            if (!words.some(w =>
-                w[0].toLowerCase() === english.toLowerCase() &&
-                w[1].toLowerCase() === bosnian.toLowerCase()
-            )) {
-                words.push([english, bosnian]);
-            }
+      if (parsed.hostname === "youtu.be") {
+        videoId = parsed.pathname.slice(1);
+      } else if (
+        parsed.hostname === "youtube.com" ||
+        parsed.hostname.endsWith(".youtube.com")
+      ) {
+        if (parsed.pathname === "/watch") {
+          videoId = parsed.searchParams.get("v") || "";
+        } else if (parsed.pathname.startsWith("/embed/")) {
+          videoId = parsed.pathname.split("/")[2] || "";
+        } else if (parsed.pathname.startsWith("/shorts/")) {
+          videoId = parsed.pathname.split("/")[2] || "";
         }
-
-        lessons = Array.from(grouped.values())
-            .filter(l => l.words.length > 0);
-
-        console.log("Broj redova:", data?.length);
-        console.log("Broj tema:", lessons.length);
-
-        if (!lessons.length) {
-            lessonGrid.innerHTML =
-                "<p>⚠️ Podaci su učitani, ali kolone NAZIV, LEKCIJE i PREVOD nisu prepoznate. Provjeri konzolu.</p>";
-            return;
-        }
-
-        loadProgress();
-        render();
-
-    } catch (err) {
-        console.error("Greška pri učitavanju:", err);
-        lessonGrid.innerHTML =
-            "<p>❌ Greška: " + String(err.message || err) + "</p>";
+      }
+    } catch (error) {
+      alert("Unesi ispravan YouTube link.");
+      return;
     }
-}
 
-
-function loadProgress() {
-    try {
-        points = Number(localStorage.getItem("engPoints") || 0);
-        completed = JSON.parse(localStorage.getItem("engDone") || "[]");
-        let streak = Number(localStorage.getItem("engStreak") || 0);
-        let today = new Date().toDateString();
-        if (localStorage.getItem("engLastDate") !== today) {
-            streak = streak ? streak + 1 : 1;
-            localStorage.setItem("engLastDate", today);
-            localStorage.setItem("engStreak", String(streak));
-        }
-        $("streak").textContent = "🔥 " + streak + " dana";
-    } catch(e) {}
-}
-
-function saveProgress() {
-    try {
-        localStorage.setItem("engPoints", String(points));
-        localStorage.setItem("engDone", JSON.stringify(completed));
-    } catch(e) {}
-    updateDisplay();
-}
-
-function updateDisplay() {
-    $("points").textContent = points + " ⭐";
-    $("done").textContent = completed.length + " / " + lessons.length;
-    let lvl = "🥉 Brončani";
-    if (points >= 600) lvl = "🥇 Zlatni";
-    else if (points >= 300) lvl = "🥈 Srebrni";
-    $("badgeLevel").textContent = lvl;
-}
-
-function shuffle(arr) {
-    let c = [...arr];
-    for (let i = c.length - 1; i > 0; i--) {
-        let j = Math.floor(Math.random() * (i + 1));
-        [c[i], c[j]] = [c[j], c[i]];
+    if (!/^[a-zA-Z0-9_-]{11}$/.test(videoId)) {
+      alert("Nisam prepoznao YouTube video. Provjeri link.");
+      return;
     }
-    return c;
-}
 
-function render() {
-    updateDisplay();
-    $("lessons").innerHTML = lessons.map(l => `
-        <button class="lesson" data-lesson="${l.id}">
-            <span class="emoji">${l.emoji}</span>
-            <b>${l.name}</b>
-            <div style="margin-top:8px;color:#69718d;font-size:13px">${completed.includes(l.id) ? "✅ Završeno" : l.words.length + " riječi"}</div>
-        </button>
-    `).join("");
-    document.querySelectorAll("[data-lesson]").forEach(b => {
-        b.addEventListener("click", () => openLesson(b.dataset.lesson));
+    document.getElementById("videoFrame").src =
+      "https://www.youtube-nocookie.com/embed/" + videoId;
+  }
+
+  // Pitanja za engleski jezik
+  const questions = {
+    1: [
+      { q: "Šta znači CAT?", a: ["Pas", "Mačka", "Ptica"], c: 1 },
+      { q: "Šta znači DOG?", a: ["Pas", "Mačka", "Riba"], c: 0 },
+      { q: "Kako se kaže CRVENO?", a: ["Blue", "Green", "Red"], c: 2 },
+      { q: "Šta znači BOOK?", a: ["Knjiga", "Sto", "Kuća"], c: 0 },
+      { q: "Kako se kaže ZDRAVO?", a: ["Goodbye", "Hello", "Please"], c: 1 }
+    ],
+
+    2: [
+      { q: "Šta znači APPLE?", a: ["Kruška", "Jabuka", "Banana"], c: 1 },
+      { q: "Kako se kaže PAS?", a: ["Cat", "Bird", "Dog"], c: 2 },
+      { q: "Šta znači SCHOOL?", a: ["Škola", "Kuća", "Park"], c: 0 },
+      { q: "Kako se kaže PLAVO?", a: ["Red", "Blue", "Yellow"], c: 1 },
+      { q: "Šta znači WATER?", a: ["Voda", "Mlijeko", "Sok"], c: 0 }
+    ],
+
+    3: [
+      { q: "Šta znači BEAUTIFUL?", a: ["Ružan", "Lijep", "Velik"], c: 1 },
+      { q: "Kako se kaže PRIJATELJ?", a: ["Teacher", "Friend", "Mother"], c: 1 },
+      { q: "Šta znači WINDOW?", a: ["Vrata", "Prozor", "Stolica"], c: 1 },
+      { q: "Kako se kaže TRČATI?", a: ["Run", "Read", "Write"], c: 0 },
+      { q: "Šta znači BUTTERFLY?", a: ["Leptir", "Pčela", "Pauk"], c: 0 }
+    ]
+  };
+
+  let score = 0;
+  let currentQuestion = 0;
+  let timerInterval = null;
+  let seconds = 60;
+  let quizStarted = false;
+
+  function startQuiz() {
+    score = 0;
+    currentQuestion = 0;
+    quizStarted = true;
+
+    document.getElementById("score").textContent = score;
+    document.getElementById("questionArea").style.display = "none";
+
+    showNextTimer();
+  }
+
+  function showNextTimer() {
+    clearInterval(timerInterval);
+    seconds = 60;
+    updateTimer();
+
+    timerInterval = setInterval(() => {
+      seconds--;
+      updateTimer();
+
+      if (seconds <= 0) {
+        clearInterval(timerInterval);
+        showQuestion();
+      }
+    }, 1000);
+  }
+
+  function updateTimer() {
+    document.getElementById("timer").textContent =
+      "Sljedeće pitanje za: " + seconds + " sekundi";
+  }
+
+  function showQuestion() {
+    const grade = document.getElementById("grade").value;
+    const list = questions[grade];
+
+    const item = list[currentQuestion % list.length];
+
+    document.getElementById("questionArea").style.display = "block";
+    document.getElementById("question").textContent = item.q;
+    document.getElementById("feedback").textContent = "";
+
+    const answers = document.getElementById("answers");
+    answers.innerHTML = "";
+
+    item.a.forEach((answer, index) => {
+      const button = document.createElement("button");
+      button.textContent = answer;
+
+      button.onclick = () => {
+        const allButtons = answers.querySelectorAll("button");
+        allButtons.forEach(btn => btn.disabled = true);
+
+        if (index === item.c) {
+          score++;
+          document.getElementById("score").textContent = score;
+          document.getElementById("feedback").textContent = "✅ Tačno! Bravo!";
+        } else {
+          document.getElementById("feedback").textContent =
+            "❌ Nije tačno. Pokušaj sljedeće pitanje!";
+        }
+      };
+
+      answers.appendChild(button);
     });
-}
+  }
 
-function openLesson(id) {
-    current = lessons.find(l => l.id === id);
-    if (!current) return;
-    $("lessonTitle").textContent = current.emoji + " " + current.name;
-    $("lessonIntro").textContent = current.intro;
-    $("words").innerHTML = current.words.map((w, i) => `
-        <div class="word">
-            <div><b>${w[0]}</b><br><span>${w[1]}</span></div>
-            <button class="sound" data-word="${i}">🔊 Slušaj</button>
-        </div>
-    `).join("");
-    $("words").querySelectorAll("[data-word]").forEach(b => {
-        b.addEventListener("click", () => speak(current.words[Number(b.dataset.word)][0]));
-    });
-    $("study").classList.remove("hidden");
-    $("quiz").classList.add("hidden");
-    $("study").scrollIntoView({ behavior:"smooth" });
-}
+  function nextQuestion() {
+    if (!quizStarted) return;
 
-function speak(w) {
-    if (!("speechSynthesis" in window)) return;
-    window.speechSynthesis.cancel();
-    let v = new SpeechSynthesisUtterance(w);
-    v.lang = "en-GB"; v.rate = 0.8;
-    window.speechSynthesis.speak(v);
-}
-
-function startQuiz() {
-    if (!current) return;
-    questions = shuffle(current.words).map(w => ({en:w[0], bs:w[1], typing:false}))
-        .concat(shuffle(current.words).map(w => ({en:w[0], bs:w[1], typing:true})));
-    qIndex = 0; sessionScore = 0; waiting = false;
-    $("quiz").classList.remove("hidden");
-    $("study").classList.add("hidden");
-    showQuestion();
-}
-
-function showQuestion() {
-    waiting = false;
-    $("feedback").textContent = "";
-    $("next").classList.add("hidden");
-    $("typedAnswer").value = "";
-    $("typedAnswer").disabled = false;
-    $("checkTyped").disabled = false;
-    let q = questions[qIndex];
-    if (!q.typing) {
-        $("question").textContent = `Pitanje ${qIndex + 1}/${questions.length}: Šta znači "${q.en}"?`;
-        $("typingArea").classList.add("hidden");
-        $("answers").classList.remove("hidden");
-        let wrong = shuffle(current.words.filter(w => w[1] !== q.bs).map(w => w[1])).slice(0, 3);
-        let choices = shuffle([q.bs, ...wrong]);
-        $("answers").innerHTML = choices.map((c, i) => `<button class="answer" data-answer="${i}">${c}</button>`).join("");
-        $("answers").querySelectorAll("[data-answer]").forEach((b, i) => {
-            b.addEventListener("click", () => checkAnswer(b, choices[i], q.bs));
-        });
-    } else {
-        $("question").textContent = `Pitanje ${qIndex + 1}/${questions.length}: Kako se kaže na engleskom?`;
-        $("answers").classList.add("hidden");
-        $("typingArea").classList.remove("hidden");
-        $("typingWord").textContent = q.bs;
-        $("typedAnswer").focus();
-    }
-}
-
-function checkAnswer(btn, choice, correct) {
-    if (waiting) return;
-    waiting = true;
-    document.querySelectorAll("#answers button").forEach(b => b.disabled = true);
-    if (choice === correct) {
-        btn.style.backgroundColor = "#d9fbe5";
-        $("feedback").style.color = "#168044";
-        $("feedback").textContent = "✅ Tačno! +10 bodova 🌟";
-        sessionScore++; points += 10;
-    } else {
-        btn.style.backgroundColor = "#ffe3e3";
-        $("feedback").style.color = "#c03939";
-        $("feedback").textContent = "❌ Tačan odgovor je: " + correct;
-    }
-    saveProgress();
-    $("next").classList.remove("hidden");
-}
-
-function checkTyped() {
-    if (waiting) return;
-    let ans = $("typedAnswer").value.trim();
-    if (!ans) return;
-    waiting = true;
-    $("typedAnswer").disabled = true;
-    $("checkTyped").disabled = true;
-    let correct = questions[qIndex].en;
-    if (ans.toLowerCase() === correct.toLowerCase()) {
-        $("feedback").style.color = "#168044";
-        $("feedback").textContent = "✅ Tačno! +10 bodova 🌟";
-        sessionScore++; points += 10;
-    } else {
-        $("feedback").style.color = "#c03939";
-        $("feedback").textContent = "❌ Tačan odgovor je: " + correct;
-    }
-    saveProgress();
-    $("next").classList.remove("hidden");
-}
-
-$("next").addEventListener("click", () => {
-    if (qIndex < questions.length - 1) {
-        qIndex++; showQuestion();
-    } else {
-        if (!completed.includes(current.id)) completed.push(current.id);
-        saveProgress();
-        $("question").textContent = "🎉 Završio/la si lekciju!";
-        $("answers").innerHTML = ""; $("typingArea").classList.add("hidden");
-        $("feedback").textContent = `Osvojio/la si ${sessionScore * 10} bodova!`;
-        $("next").classList.add("hidden");
-        render();
-    }
-});
-
-$("startQuiz").addEventListener("click", startQuiz);
-$("wellDone").addEventListener("click", () => speak("Well done!"));
-$("checkTyped").addEventListener("click", checkTyped);
-$("backHome").addEventListener("click", () => { $("study").classList.add("hidden"); $("quiz").classList.add("hidden"); window.scrollTo({top: 0, behavior: "smooth"}); });
-$("backFromQuiz").addEventListener("click", () => { $("quiz").classList.add("hidden"); $("study").classList.add("hidden"); window.scrollTo({top: 0, behavior: "smooth"}); });
-$("typedAnswer").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); checkTyped(); } });
-
-// Pokretanje učitavanja iz baze
-loadLessonsFromSupabase();
+    currentQuestion++;
+    document.getElementById("questionArea").style.display = "none";
+    showNextTimer();
+  }
 </script>
+
 </body>
 </html>
