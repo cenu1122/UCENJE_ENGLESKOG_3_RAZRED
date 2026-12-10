@@ -2,374 +2,553 @@
 <!DOCTYPE html>
 <html lang="bs">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Crtani + Engleski za djecu</title>
-  <style>
-    * { box-sizing: border-box; }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Engleski kroz igru | Učenje za djecu</title>
 
-    body {
-      margin: 0;
-      font-family: Arial, sans-serif;
-      background: #101827;
-      color: #fff;
-    }
+<style>
+:root {
+  --bg: #f4f7ff;
+  --card: #ffffff;
+  --primary: #6257e8;
+  --text: #26304a;
+  --muted: #78829b;
+  --border: #e5e9f5;
+  --green: #20a779;
+}
 
-    header {
-      text-align: center;
-      padding: 35px 15px;
-      background: linear-gradient(135deg, #2563eb, #7c3aed);
-    }
+* {
+  box-sizing: border-box;
+}
 
-    header h1 { margin: 0 0 10px; }
-    header p { margin: 0; }
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+}
 
-    main {
-      max-width: 1100px;
-      margin: auto;
-      padding: 20px;
-    }
+header {
+  background: linear-gradient(135deg, #6257e8, #8975f5);
+  color: white;
+  padding: 42px 18px;
+  text-align: center;
+}
 
-    h2 { color: #93c5fd; }
+header h1 {
+  font-size: 34px;
+  margin: 0 0 10px;
+}
 
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-      gap: 18px;
-    }
+header p {
+  margin: 0;
+  font-size: 17px;
+}
 
-    .card {
-      background: #1e293b;
-      padding: 20px;
-      border-radius: 15px;
-      border: 1px solid #334155;
-    }
+.container {
+  max-width: 1150px;
+  margin: auto;
+  padding: 22px;
+}
 
-    .card h3 { margin-top: 0; }
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-top: -5px;
+}
 
-    a, button {
-      display: inline-block;
-      background: #2563eb;
-      color: white;
-      padding: 11px 16px;
-      border: 0;
-      border-radius: 9px;
-      text-decoration: none;
-      cursor: pointer;
-      font-size: 15px;
-      margin: 5px 3px 5px 0;
-    }
+.stat {
+  background: white;
+  padding: 18px 10px;
+  text-align: center;
+  border-radius: 15px;
+  border: 1px solid var(--border);
+}
 
-    a:hover, button:hover { background: #1d4ed8; }
+.stat strong {
+  display: block;
+  font-size: 24px;
+  color: var(--primary);
+  margin-bottom: 5px;
+}
 
-    input, select {
-      width: 100%;
-      padding: 12px;
-      margin: 8px 0;
-      border-radius: 8px;
-      border: 1px solid #64748b;
-      font-size: 16px;
-    }
+.stat span {
+  font-size: 13px;
+  color: var(--muted);
+}
 
-    .video-box {
-      position: relative;
-      width: 100%;
-      padding-bottom: 56.25%;
-      margin-top: 15px;
-      background: #000;
-      border-radius: 12px;
-      overflow: hidden;
-    }
+h2 {
+  margin-top: 32px;
+  font-size: 23px;
+}
 
-    .video-box iframe {
-      position: absolute;
-      width: 100%;
-      height: 100%;
-      border: 0;
-      left: 0;
-      top: 0;
-    }
+.quick-links {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 13px;
+}
 
-    .quiz {
-      background: #172554;
-      border: 1px solid #3b82f6;
-      padding: 20px;
-      border-radius: 15px;
-      margin-top: 15px;
-    }
+.quick {
+  background: white;
+  padding: 18px;
+  border-radius: 14px;
+  text-decoration: none;
+  color: var(--text);
+  border: 1px solid var(--border);
+  font-weight: bold;
+  transition: .2s;
+}
 
-    #questionArea { display: none; }
+.quick:hover, .lesson:hover {
+  transform: translateY(-3px);
+  border-color: var(--primary);
+}
 
-    #feedback { font-weight: bold; }
+.quick small {
+  display: block;
+  color: var(--muted);
+  font-weight: normal;
+  margin-top: 7px;
+}
 
-    footer {
-      text-align: center;
-      padding: 25px;
-      color: #94a3b8;
-    }
+.tools {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 15px 0;
+}
 
-    .small { color: #cbd5e1; font-size: 14px; }
-  </style>
+input {
+  flex: 1;
+  min-width: 200px;
+  padding: 13px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font-size: 15px;
+}
+
+.lessons {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 13px;
+}
+
+.lesson {
+  background: white;
+  padding: 17px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  text-decoration: none;
+  color: var(--text);
+  transition: .2s;
+  position: relative;
+}
+
+.lesson .emoji {
+  font-size: 26px;
+  display: block;
+  margin-bottom: 10px;
+}
+
+.lesson strong {
+  display: block;
+  font-size: 16px;
+}
+
+.lesson small {
+  display: block;
+  color: var(--muted);
+  margin-top: 7px;
+}
+
+.lesson.done {
+  border-color: var(--green);
+  background: #f0fff9;
+}
+
+.lesson.done::after {
+  content: "✓";
+  position: absolute;
+  right: 14px;
+  top: 14px;
+  color: var(--green);
+  font-weight: bold;
+  font-size: 20px;
+}
+
+.progress-bg {
+  background: #e3e7f3;
+  height: 10px;
+  border-radius: 20px;
+  overflow: hidden;
+  margin-top: 12px;
+}
+
+.progress {
+  height: 100%;
+  background: var(--green);
+  width: 0%;
+  transition: .3s;
+}
+
+.status {
+  color: var(--muted);
+  font-size: 14px;
+  margin: 12px 0;
+}
+
+footer {
+  text-align: center;
+  padding: 30px 15px;
+  color: var(--muted);
+}
+
+@media(max-width:650px) {
+  .stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  header h1 {
+    font-size: 27px;
+  }
+}
+</style>
 </head>
 
 <body>
 
 <header>
-  <h1>🎬 Crtani + Engleski</h1>
-  <p>Gledaj crtane filmove, igraj igre i uči engleski!</p>
+  <h1>🌟 Engleski kroz igru!</h1>
+  <p>Learn English with fun — Uči engleski kroz zabavu!</p>
 </header>
 
-<main>
+<main class="container">
 
-  <section>
-    <h2>🎮 Igre za djecu</h2>
+  <section class="stats">
+    <div class="stat">
+      <strong id="points">0 ⭐</strong>
+      <span>Bodovi</span>
+    </div>
 
-    <div class="grid">
-      <div class="card">
-        <h3>🔎 Pronađi uljeza</h3>
-        <p>Pronađi sliku ili riječ koja ne pripada grupi.</p>
-        <a href="pronadji-uljeza.html">Pokreni igru</a>
-      </div>
+    <div class="stat">
+      <strong id="completed">0 / 19</strong>
+      <span>Završene lekcije</span>
+    </div>
 
-      <div class="card">
-        <h3>💎 Traži blago</h3>
-        <p>Rješavaj zadatke i pronađi skriveno blago.</p>
-        <a href="trazi-blago.html">Pokreni igru</a>
-      </div>
+    <div class="stat">
+      <strong id="streak">🔥 0 dana</strong>
+      <span>Niz učenja</span>
+    </div>
+
+    <div class="stat">
+      <strong id="level">🥉 Početnik</strong>
+      <span>Nivo</span>
     </div>
   </section>
 
-  <section>
-    <h2>📺 Crtani filmovi</h2>
+  <div class="progress-bg">
+    <div class="progress" id="progress"></div>
+  </div>
 
-    <div class="grid">
-      <div class="card">
-        <h3>🐱 Tom i Jerry</h3>
-        <p>Pretraži crtane epizode na YouTubeu.</p>
-        <a href="https://www.youtube.com/results?search_query=Tom+and+Jerry+cartoons"
-           target="_blank" rel="noopener">Gledaj</a>
-      </div>
+  <h2>🚀 Brzi pristup</h2>
 
-      <div class="card">
-        <h3>🐆 Pink Panther</h3>
-        <p>Pogledaj avanture Pink Panthera.</p>
-        <a href="https://www.youtube.com/results?search_query=Pink+Panther+cartoons"
-           target="_blank" rel="noopener">Gledaj</a>
-      </div>
+  <section class="quick-links">
 
-      <div class="card">
-        <h3>🐻 Leteći medvjedići</h3>
-        <p>Pronađi epizode omiljenog crtanog filma.</p>
-        <a href="https://www.youtube.com/results?search_query=Lete%C4%87i+medvjedi%C4%87i"
-           target="_blank" rel="noopener">Gledaj</a>
-      </div>
-    </div>
+    <a class="quick"
+       href="https://cenu1122.github.io/UCENJE_ENGLESKOG_3_RAZRED/in_at_under.html">
+      📍 IN, AT & UNDER
+      <small>Vježbaj prijedloge mjesta</small>
+    </a>
+
+    <a class="quick"
+       href="https://cenu1122.github.io/UCENJE_ENGLESKOG_3_RAZRED/dnevni_izazov.html">
+      🎯 Dnevni izazov
+      <small>Riješi današnji zadatak</small>
+    </a>
+
+    <a class="quick"
+       href="https://cenu1122.github.io/UCENJE_ENGLESKOG_3_RAZRED/spajanje.html">
+      🧩 Igra spajanja
+      <small>Spoji engleske riječi i značenja</small>
+    </a>
+
+    <a class="quick"
+       href="https://cenu1122.github.io/UCENJE_ENGLESKOG_3_RAZRED/roditelji.html">
+      👨‍👩‍👧 Pregled za roditelje
+      <small>Prati napredak djeteta</small>
+    </a>
+
   </section>
 
-  <section>
-    <h2>▶️ Pusti YouTube video</h2>
+  <h2>📚 Izaberi lekciju</h2>
+  <p>Klikni na temu, nauči nove riječi i provjeri svoje znanje!</p>
 
-    <div class="card">
-      <p>Unesi YouTube link i pokušaj gledati video na ovoj stranici.</p>
+  <div class="tools">
+    <input
+      id="search"
+      type="search"
+      placeholder="🔎 Pronađi lekciju..."
+      oninput="filterLessons()">
+  </div>
 
-      <input id="youtubeUrl" type="url"
-             placeholder="Zalijepi YouTube link ovdje">
+  <p class="status" id="loading">
+    Učitavam lekcije iz GitHub repozitorija...
+  </p>
 
-      <button onclick="loadVideo()">Pusti video</button>
+  <section class="lessons" id="lessons"></section>
 
-      <div class="video-box">
-        <iframe id="videoFrame"
-          src=""
-          title="YouTube video"
-          allowfullscreen
-          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture">
-        </iframe>
-      </div>
+  <h2>🎬 Učenje uz crtane filmove</h2>
 
-      <p class="small">
-        Neki YouTube videozapisi ne dozvoljavaju prikaz na drugim stranicama.
-        U tom slučaju otvori ih direktno na YouTubeu.
-      </p>
-    </div>
+  <section class="quick-links">
+
+    <a class="quick"
+       href="https://www.youtube.com/results?search_query=Tom+and+Jerry+cartoons"
+       target="_blank" rel="noopener">
+      🐱 Tom i Jerry
+      <small>Gledaj i uči engleski</small>
+    </a>
+
+    <a class="quick"
+       href="https://www.youtube.com/results?search_query=Pink+Panther+cartoons"
+       target="_blank" rel="noopener">
+      🐆 Pink Panther
+      <small>Učenje kroz crtani film</small>
+    </a>
+
+    <a class="quick"
+       href="https://www.youtube.com/results?search_query=English+cartoons+for+kids"
+       target="_blank" rel="noopener">
+      🇬🇧 Crtani na engleskom
+      <small>Vježbaj slušanje i razumijevanje</small>
+    </a>
+
   </section>
 
-  <section>
-    <h2>🇬🇧 Nauči engleski</h2>
-
-    <div class="quiz">
-      <p>Izaberi razred:</p>
-
-      <select id="grade">
-        <option value="1">1. razred</option>
-        <option value="2">2. razred</option>
-        <option value="3">3. razred</option>
-      </select>
-
-      <button onclick="startQuiz()">Pokreni pitanja</button>
-
-      <p id="timer">Sljedeće pitanje za: 60 sekundi</p>
-      <p>Osvojeni bodovi: <strong id="score">0</strong></p>
-
-      <div id="questionArea">
-        <h3 id="question"></h3>
-        <div id="answers"></div>
-        <p id="feedback"></p>
-        <button onclick="nextQuestion()">Nastavi</button>
-      </div>
-    </div>
-  </section>
+  <h2>💛 Nastavi učiti!</h2>
+  <p>Mali koraci, velike riječi! Keep learning!</p>
 
 </main>
 
 <footer>
-  <p>© 2026 Crtani + Engleski | Učenje kroz zabavu ❤️</p>
+  Engleski kroz igru © 2026
 </footer>
 
 <script>
-  // YouTube video
-  function loadVideo() {
-    const url = document.getElementById("youtubeUrl").value.trim();
 
-    let videoId = "";
+// GITHUB REPOZITORIJ
 
-    try {
-      const parsed = new URL(url);
+const REPO_API =
+"https://api.github.com/repos/cenu1122/UCENJE_ENGLESKOG_3_RAZRED/git/trees/main?recursive=1";
 
-      if (parsed.hostname === "youtu.be") {
-        videoId = parsed.pathname.slice(1);
-      } else if (
-        parsed.hostname === "youtube.com" ||
-        parsed.hostname.endsWith(".youtube.com")
-      ) {
-        if (parsed.pathname === "/watch") {
-          videoId = parsed.searchParams.get("v") || "";
-        } else if (parsed.pathname.startsWith("/embed/")) {
-          videoId = parsed.pathname.split("/")[2] || "";
-        } else if (parsed.pathname.startsWith("/shorts/")) {
-          videoId = parsed.pathname.split("/")[2] || "";
-        }
+const SITE =
+"https://cenu1122.github.io/UCENJE_ENGLESKOG_3_RAZRED/";
+
+const lessonIcons = {
+  boje: "🎨",
+  emocije: "😊",
+  odjeca: "👕",
+  odjeća: "👕",
+  pozdravi: "👋",
+  hobiji: "⚽",
+  sportovi: "🏀",
+  brojevi: "🔢",
+  porodica: "👨‍👩‍👧",
+  kuca: "🏠",
+  kuća: "🏠",
+  zivotinje: "🐶",
+  životinje: "🐶",
+  tehnologija: "💻",
+  vrijeme: "🌤️",
+  skola: "🏫",
+  škola: "🏫",
+  profesije: "👩‍⚕️",
+  prevoz: "🚗",
+  priroda: "🌳",
+  recenice: "💬",
+  rečenice: "💬",
+  tijela: "🧍",
+  hrana: "🍎",
+  dani: "📅",
+  in_at_under: "📍",
+  dnevni_izazov: "🎯",
+  spajanje: "🧩"
+};
+
+const ignoredFiles = [
+  "index.html",
+  "404.html"
+];
+
+let allLessons = [];
+
+function makeTitle(filename) {
+  return filename
+    .replace(/\.html$/i, "")
+    .replace(/[_-]+/g, " ")
+    .replace(/\b\w/g, letter => letter.toUpperCase());
+}
+
+function getIcon(filename) {
+  const name = filename.toLowerCase();
+
+  for (const key in lessonIcons) {
+    if (name.includes(key)) return lessonIcons[key];
+  }
+
+  return "📚";
+}
+
+function loadProgress() {
+  return JSON.parse(localStorage.getItem("englishProgress") || "{}");
+}
+
+function saveProgress(progress) {
+  localStorage.setItem("englishProgress", JSON.stringify(progress));
+}
+
+function renderLessons(files) {
+  const container = document.getElementById("lessons");
+  const progress = loadProgress();
+
+  container.innerHTML = "";
+
+  files.forEach(file => {
+    const path = file.path;
+    const filename = path.split("/").pop();
+    const title = makeTitle(filename);
+    const done = !!progress[path];
+
+    const link = document.createElement("a");
+    link.className = "lesson" + (done ? " done" : "");
+    link.href = SITE + path.split("/").map(encodeURIComponent).join("/");
+    link.target = "_self";
+
+    const icon = document.createElement("span");
+    icon.className = "emoji";
+    icon.textContent = getIcon(filename);
+
+    const strong = document.createElement("strong");
+    strong.textContent = title;
+
+    const small = document.createElement("small");
+    small.textContent = done ? "✓ Označeno kao završeno" : "Otvori lekciju";
+
+    link.append(icon, strong, small);
+
+    link.addEventListener("click", () => {
+      const updated = loadProgress();
+      if (!updated[path]) {
+        updated[path] = true;
+        saveProgress(updated);
       }
-    } catch (error) {
-      alert("Unesi ispravan YouTube link.");
-      return;
-    }
-
-    if (!/^[a-zA-Z0-9_-]{11}$/.test(videoId)) {
-      alert("Nisam prepoznao YouTube video. Provjeri link.");
-      return;
-    }
-
-    document.getElementById("videoFrame").src =
-      "https://www.youtube-nocookie.com/embed/" + videoId;
-  }
-
-  // Pitanja za engleski jezik
-  const questions = {
-    1: [
-      { q: "Šta znači CAT?", a: ["Pas", "Mačka", "Ptica"], c: 1 },
-      { q: "Šta znači DOG?", a: ["Pas", "Mačka", "Riba"], c: 0 },
-      { q: "Kako se kaže CRVENO?", a: ["Blue", "Green", "Red"], c: 2 },
-      { q: "Šta znači BOOK?", a: ["Knjiga", "Sto", "Kuća"], c: 0 },
-      { q: "Kako se kaže ZDRAVO?", a: ["Goodbye", "Hello", "Please"], c: 1 }
-    ],
-
-    2: [
-      { q: "Šta znači APPLE?", a: ["Kruška", "Jabuka", "Banana"], c: 1 },
-      { q: "Kako se kaže PAS?", a: ["Cat", "Bird", "Dog"], c: 2 },
-      { q: "Šta znači SCHOOL?", a: ["Škola", "Kuća", "Park"], c: 0 },
-      { q: "Kako se kaže PLAVO?", a: ["Red", "Blue", "Yellow"], c: 1 },
-      { q: "Šta znači WATER?", a: ["Voda", "Mlijeko", "Sok"], c: 0 }
-    ],
-
-    3: [
-      { q: "Šta znači BEAUTIFUL?", a: ["Ružan", "Lijep", "Velik"], c: 1 },
-      { q: "Kako se kaže PRIJATELJ?", a: ["Teacher", "Friend", "Mother"], c: 1 },
-      { q: "Šta znači WINDOW?", a: ["Vrata", "Prozor", "Stolica"], c: 1 },
-      { q: "Kako se kaže TRČATI?", a: ["Run", "Read", "Write"], c: 0 },
-      { q: "Šta znači BUTTERFLY?", a: ["Leptir", "Pčela", "Pauk"], c: 0 }
-    ]
-  };
-
-  let score = 0;
-  let currentQuestion = 0;
-  let timerInterval = null;
-  let seconds = 60;
-  let quizStarted = false;
-
-  function startQuiz() {
-    score = 0;
-    currentQuestion = 0;
-    quizStarted = true;
-
-    document.getElementById("score").textContent = score;
-    document.getElementById("questionArea").style.display = "none";
-
-    showNextTimer();
-  }
-
-  function showNextTimer() {
-    clearInterval(timerInterval);
-    seconds = 60;
-    updateTimer();
-
-    timerInterval = setInterval(() => {
-      seconds--;
-      updateTimer();
-
-      if (seconds <= 0) {
-        clearInterval(timerInterval);
-        showQuestion();
-      }
-    }, 1000);
-  }
-
-  function updateTimer() {
-    document.getElementById("timer").textContent =
-      "Sljedeće pitanje za: " + seconds + " sekundi";
-  }
-
-  function showQuestion() {
-    const grade = document.getElementById("grade").value;
-    const list = questions[grade];
-
-    const item = list[currentQuestion % list.length];
-
-    document.getElementById("questionArea").style.display = "block";
-    document.getElementById("question").textContent = item.q;
-    document.getElementById("feedback").textContent = "";
-
-    const answers = document.getElementById("answers");
-    answers.innerHTML = "";
-
-    item.a.forEach((answer, index) => {
-      const button = document.createElement("button");
-      button.textContent = answer;
-
-      button.onclick = () => {
-        const allButtons = answers.querySelectorAll("button");
-        allButtons.forEach(btn => btn.disabled = true);
-
-        if (index === item.c) {
-          score++;
-          document.getElementById("score").textContent = score;
-          document.getElementById("feedback").textContent = "✅ Tačno! Bravo!";
-        } else {
-          document.getElementById("feedback").textContent =
-            "❌ Nije tačno. Pokušaj sljedeće pitanje!";
-        }
-      };
-
-      answers.appendChild(button);
     });
+
+    container.appendChild(link);
+  });
+
+  updateStats();
+}
+
+function filterLessons() {
+  const query = document.getElementById("search").value.toLowerCase();
+
+  const filtered = allLessons.filter(file =>
+    makeTitle(file.path.split("/").pop()).toLowerCase().includes(query)
+  );
+
+  renderLessons(filtered);
+}
+
+function updateStats() {
+  const progress = loadProgress();
+  const completed = Object.keys(progress).length;
+
+  document.getElementById("completed").textContent =
+    completed + " / " + allLessons.length;
+
+  document.getElementById("points").textContent =
+    (completed * 10) + " ⭐";
+
+  document.getElementById("progress").style.width =
+    (allLessons.length ? completed / allLessons.length * 100 : 0) + "%";
+
+  let level = "🥉 Početnik";
+
+  if (completed >= 5) level = "🥈 Srebrni";
+  if (completed >= 10) level = "🥇 Zlatni";
+  if (completed >= 19) level = "🏆 Šampion";
+
+  document.getElementById("level").textContent = level;
+
+  updateStreak();
+}
+
+function updateStreak() {
+  const today = new Date().toLocaleDateString("en-CA");
+  const yesterday = new Date(Date.now() - 86400000)
+    .toLocaleDateString("en-CA");
+
+  let data = JSON.parse(localStorage.getItem("englishStreak") || "{}");
+
+  if (data.lastDate !== today) {
+    if (data.lastDate !== yesterday) {
+      data.days = 0;
+    }
+
+    data.days = (data.days || 0) + 1;
+    data.lastDate = today;
+
+    localStorage.setItem("englishStreak", JSON.stringify(data));
   }
 
-  function nextQuestion() {
-    if (!quizStarted) return;
+  document.getElementById("streak").textContent =
+    "🔥 " + (data.days || 0) + " dana";
+}
 
-    currentQuestion++;
-    document.getElementById("questionArea").style.display = "none";
-    showNextTimer();
+async function loadLessons() {
+  const status = document.getElementById("loading");
+
+  try {
+    const response = await fetch(REPO_API);
+
+    if (!response.ok) {
+      throw new Error("GitHub nije vratio listu datoteka.");
+    }
+
+    const data = await response.json();
+
+    allLessons = data.tree.filter(file => {
+      if (file.type !== "blob") return false;
+      if (!file.path.toLowerCase().endsWith(".html")) return false;
+
+      const filename = file.path.split("/").pop().toLowerCase();
+
+      if (ignoredFiles.includes(filename)) return false;
+
+      return true;
+    });
+
+    allLessons.sort((a, b) =>
+      a.path.localeCompare(b.path, "bs")
+    );
+
+    status.textContent =
+      "Pronađeno lekcija i aktivnosti: " + allLessons.length;
+
+    renderLessons(allLessons);
+
+  } catch (error) {
+    status.textContent =
+      "Nisam uspio automatski učitati sve lekcije. Dostupni su direktni linkovi iz glavnog menija.";
+
+    allLessons = [];
+    updateStats();
   }
+}
+
+loadLessons();
+
 </script>
 
 </body>
