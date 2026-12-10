@@ -568,13 +568,13 @@ const questions = {
 };
 
 
-// =====================================
-// STANJE KVIZA
-// =====================================
-
-let score = 0;
-
-let bestScore = Number(
+  // =====================================
+  // STANJE KVIZA
+  // =====================================
+  
+  let score = 0;
+  
+  let bestScore = Number(
   localStorage.getItem("englishBestScore") || 0
 );
 
@@ -617,7 +617,7 @@ function startQuiz() {
   questionIndex = 0;
   quizStarted = true;
   questionVisible = false;
-  answered = false;
+  answered = false;        
 
   document.getElementById("score").textContent = score;
 
