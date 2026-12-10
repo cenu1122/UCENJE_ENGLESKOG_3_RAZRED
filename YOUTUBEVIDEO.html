@@ -1,0 +1,457 @@
+
+<!DOCTYPE html>
+<html lang="bs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>YouTube + English Quiz</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #101827;
+  color: white;
+}
+
+header {
+  text-align: center;
+  padding: 25px;
+  background: linear-gradient(135deg, #2563eb, #7c3aed);
+}
+
+main {
+  max-width: 950px;
+  margin: auto;
+  padding: 20px;
+}
+
+.card {
+  background: #1e293b;
+  padding: 20px;
+  border-radius: 15px;
+  margin-bottom: 20px;
+}
+
+h2 {
+  color: #93c5fd;
+}
+
+input, select {
+  width: 100%;
+  padding: 13px;
+  margin: 8px 0;
+  border-radius: 8px;
+  border: none;
+  font-size: 16px;
+}
+
+button {
+  background: #2563eb;
+  color: white;
+  padding: 12px 18px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  margin: 5px 3px;
+  font-size: 15px;
+}
+
+button:hover {
+  background: #1d4ed8;
+}
+
+button:disabled {
+  background: #64748b;
+  cursor: not-allowed;
+}
+
+.video {
+  position: relative;
+  padding-bottom: 56.25%;
+  height: 0;
+  overflow: hidden;
+  border-radius: 12px;
+  background: black;
+  margin-top: 15px;
+}
+
+.video iframe {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.stats {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.stat {
+  background: #334155;
+  padding: 15px;
+  border-radius: 10px;
+  flex: 1;
+  min-width: 120px;
+  text-align: center;
+}
+
+#quizArea {
+  display: none;
+}
+
+.answer {
+  display: block;
+  width: 100%;
+  text-align: left;
+  margin: 9px 0;
+  background: #334155;
+}
+
+.answer.correct {
+  background: #15803d;
+}
+
+.answer.wrong {
+  background: #b91c1c;
+}
+
+#feedback {
+  font-weight: bold;
+  min-height: 25px;
+}
+
+#timer {
+  font-size: 22px;
+  font-weight: bold;
+  color: #facc15;
+}
+
+footer {
+  text-align: center;
+  padding: 20px;
+  color: #94a3b8;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>🎬 YouTube + English Quiz</h1>
+  <p>Gledaj crtane filmove i uči engleski kroz igru!</p>
+</header>
+
+<main>
+
+  <div class="card">
+    <h2>📺 YouTube crtani film</h2>
+
+    <input
+      type="url"
+      id="youtubeUrl"
+      placeholder="Zalijepi YouTube link ovdje">
+
+    <button onclick="loadVideo()">Pusti video</button>
+
+    <div class="video">
+      <iframe
+        id="videoFrame"
+        src=""
+        title="YouTube video"
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+        allowfullscreen>
+      </iframe>
+    </div>
+
+    <p style="color:#cbd5e1;font-size:13px">
+      Ako video ne dozvoljava prikaz na ovoj stranici,
+      otvori ga direktno na YouTubeu.
+    </p>
+  </div>
+
+  <div class="card">
+    <h2>🇬🇧 Engleski kviz</h2>
+
+    <label>Izaberi razred:</label>
+
+    <select id="grade">
+      <option value="1">1. razred</option>
+      <option value="2">2. razred</option>
+      <option value="3">3. razred</option>
+    </select>
+
+    <button onclick="startQuiz()">Pokreni kviz</button>
+
+    <div class="stats">
+      <div class="stat">
+        <div>⭐ Bodovi</div>
+        <strong id="score">0</strong>
+      </div>
+
+      <div class="stat">
+        <div>🏆 Najbolji rezultat</div>
+        <strong id="bestScore">0</strong>
+      </div>
+    </div>
+
+    <p id="timer">Pitanje stiže za 60 sekundi.</p>
+
+    <div id="quizArea">
+      <h3 id="question"></h3>
+
+      <div id="answers"></div>
+
+      <p id="feedback"></p>
+
+      <button id="nextButton" onclick="nextQuestion()" disabled>
+        Dalje ➜
+      </button>
+    </div>
+
+  </div>
+
+</main>
+
+<footer>
+  Učenje kroz zabavu ❤️
+</footer>
+
+<script>
+
+// YOUTUBE PLAYER
+
+function loadVideo() {
+  const url = document.getElementById("youtubeUrl").value.trim();
+
+  let videoId = "";
+
+  try {
+    const parsed = new URL(url);
+
+    if (parsed.hostname === "youtu.be") {
+      videoId = parsed.pathname.slice(1);
+    } else if (
+      parsed.hostname === "youtube.com" ||
+      parsed.hostname.endsWith(".youtube.com")
+    ) {
+      if (parsed.pathname === "/watch") {
+        videoId = parsed.searchParams.get("v") || "";
+      } else if (
+        parsed.pathname.startsWith("/embed/") ||
+        parsed.pathname.startsWith("/shorts/")
+      ) {
+        videoId = parsed.pathname.split("/")[2] || "";
+      }
+    }
+  } catch (e) {
+    alert("Unesi ispravan YouTube link.");
+    return;
+  }
+
+  if (!/^[a-zA-Z0-9_-]{11}$/.test(videoId)) {
+    alert("YouTube link nije ispravan.");
+    return;
+  }
+
+  document.getElementById("videoFrame").src =
+    "https://www.youtube-nocookie.com/embed/" + videoId;
+}
+
+
+// PITANJA
+
+const questions = {
+
+  1: [
+    {q:"Šta znači CAT?",a:["Pas","Mačka","Riba"],c:1},
+    {q:"Šta znači DOG?",a:["Pas","Ptica","Mačka"],c:0},
+    {q:"Kako se kaže CRVENO?",a:["Blue","Green","Red"],c:2},
+    {q:"Šta znači BOOK?",a:["Knjiga","Kuća","Sto"],c:0},
+    {q:"Kako se kaže ZDRAVO?",a:["Goodbye","Hello","Please"],c:1},
+    {q:"Šta znači SUN?",a:["Mjesec","Sunce","Zvijezda"],c:1},
+    {q:"Kako se kaže MAMA?",a:["Father","Brother","Mother"],c:2},
+    {q:"Šta znači APPLE?",a:["Jabuka","Kruška","Banana"],c:0}
+  ],
+
+  2: [
+    {q:"Šta znači SCHOOL?",a:["Kuća","Škola","Park"],c:1},
+    {q:"Kako se kaže PLAVO?",a:["Red","Blue","Yellow"],c:1},
+    {q:"Šta znači WATER?",a:["Voda","Mlijeko","Sok"],c:0},
+    {q:"Kako se kaže PAS?",a:["Cat","Dog","Bird"],c:1},
+    {q:"Šta znači WINDOW?",a:["Vrata","Prozor","Stolica"],c:1},
+    {q:"Kako se kaže ZELENO?",a:["Green","Black","White"],c:0},
+    {q:"Šta znači HAPPY?",a:["Tužan","Sretan","Umoran"],c:1},
+    {q:"Kako se kaže KNJIGA?",a:["Table","Book","Pen"],c:1}
+  ],
+
+  3: [
+    {q:"Šta znači BEAUTIFUL?",a:["Ružan","Lijep","Mali"],c:1},
+    {q:"Kako se kaže PRIJATELJ?",a:["Teacher","Friend","Mother"],c:1},
+    {q:"Šta znači BUTTERFLY?",a:["Leptir","Pčela","Pauk"],c:0},
+    {q:"Kako se kaže TRČATI?",a:["Run","Read","Write"],c:0},
+    {q:"Šta znači YESTERDAY?",a:["Sutra","Danas","Jučer"],c:2},
+    {q:"Kako se kaže UČITELJ?",a:["Teacher","Doctor","Driver"],c:0},
+    {q:"Šta znači BREAKFAST?",a:["Ručak","Doručak","Večera"],c:1},
+    {q:"Kako se kaže PORODICA?",a:["School","Family","Friend"],c:1}
+  ]
+
+};
+
+
+// STANJE KVIZA
+
+let score = 0;
+let bestScore = Number(localStorage.getItem("englishBestScore") || 0);
+let questionIndex = 0;
+let seconds = 60;
+let timer = null;
+let quizStarted = false;
+let answered = false;
+
+document.getElementById("bestScore").textContent = bestScore;
+
+
+// POKRETANJE KVIZA
+
+function startQuiz() {
+  clearInterval(timer);
+
+  score = 0;
+  questionIndex = 0;
+  quizStarted = true;
+  answered = false;
+
+  document.getElementById("score").textContent = score;
+  document.getElementById("quizArea").style.display = "none";
+
+  startCountdown();
+}
+
+
+// ODBROJAVANJE 60 SEKUNDI
+
+function startCountdown() {
+  clearInterval(timer);
+
+  seconds = 60;
+  updateTimer();
+
+  timer = setInterval(() => {
+    seconds--;
+    updateTimer();
+
+    if (seconds <= 0) {
+      clearInterval(timer);
+      showQuestion();
+    }
+  }, 1000);
+}
+
+function updateTimer() {
+  document.getElementById("timer").textContent =
+    "⏳ Sljedeće pitanje za: " + seconds + " sekundi";
+}
+
+
+// PRIKAZ PITANJA
+
+function showQuestion() {
+  const grade = document.getElementById("grade").value;
+  const list = questions[grade];
+
+  const item = list[questionIndex % list.length];
+
+  answered = false;
+
+  document.getElementById("quizArea").style.display = "block";
+  document.getElementById("question").textContent = item.q;
+  document.getElementById("feedback").textContent = "";
+
+  const answers = document.getElementById("answers");
+  answers.innerHTML = "";
+
+  document.getElementById("nextButton").disabled = true;
+
+  item.a.forEach((answer, index) => {
+    const button = document.createElement("button");
+
+    button.className = "answer";
+    button.textContent = answer;
+
+    button.onclick = () => checkAnswer(index, item.c, button);
+
+    answers.appendChild(button);
+  });
+
+  document.getElementById("timer").textContent =
+    "Odgovori na pitanje!";
+}
+
+
+// PROVJERA ODGOVORA I BODOVI
+
+function checkAnswer(selected, correct, clickedButton) {
+  if (answered) return;
+
+  answered = true;
+
+  const buttons = document.querySelectorAll(".answer");
+
+  buttons.forEach((button, index) => {
+    button.disabled = true;
+
+    if (index === correct) {
+      button.classList.add("correct");
+    }
+  });
+
+  if (selected === correct) {
+    score++;
+
+    document.getElementById("score").textContent = score;
+
+    document.getElementById("feedback").textContent =
+      "✅ Bravo! Tačan odgovor! Osvojio/la si 1 bod.";
+
+    if (score > bestScore) {
+      bestScore = score;
+
+      localStorage.setItem("englishBestScore", bestScore);
+
+      document.getElementById("bestScore").textContent = bestScore;
+    }
+
+  } else {
+    clickedButton.classList.add("wrong");
+
+    document.getElementById("feedback").textContent =
+      "❌ Nije tačno. Zeleno označeni odgovor je tačan.";
+  }
+
+  document.getElementById("nextButton").disabled = false;
+}
+
+
+// PRELAZAK NA SLJEDEĆE PITANJE
+
+function nextQuestion() {
+  if (!quizStarted || !answered) return;
+
+  questionIndex++;
+
+  document.getElementById("quizArea").style.display = "none";
+
+  startCountdown();
+}
+
+</script>
+
+</body>
+</html>
