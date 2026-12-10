@@ -70,6 +70,30 @@ button:disabled {
   cursor: not-allowed;
 }
 
+.cartoon-button {
+  width: 100%;
+  padding: 18px;
+  font-size: 18px;
+  font-weight: bold;
+  margin: 8px 0;
+}
+
+.tom {
+  background: #0e7490;
+}
+
+.tom:hover {
+  background: #155e75;
+}
+
+.pink {
+  background: #be185d;
+}
+
+.pink:hover {
+  background: #9d174d;
+}
+
 .video {
   position: relative;
   padding-bottom: 56.25%;
@@ -151,12 +175,41 @@ footer {
 <main>
 
   <div class="card">
-    <h2>📺 YouTube crtani film</h2>
+    <h2>📺 Izaberi crtani film na bosanskom!</h2>
+
+    <p style="color:#cbd5e1">
+      Izaberi omiljeni crtani film i pronađi epizode
+      na bosanskom jeziku.
+    </p>
+
+    <button class="cartoon-button tom"
+      onclick="searchCartoon('Tom i Jerry na bosanskom sinhronizovano')">
+      🐱 TOM I JERRY – BOSANSKI
+    </button>
+
+    <button class="cartoon-button pink"
+      onclick="searchCartoon('Pink Panther na bosanskom sinhronizovano')">
+      🐆 PINK PANTHER – BOSANSKI
+    </button>
+
+    <h3>🔎 Pretraži druge crtiće</h3>
+
+    <input
+      type="text"
+      id="cartoonSearch"
+      placeholder="Upiši naziv crtića..."
+      onkeydown="if(event.key === 'Enter') searchCustom()">
+
+    <button onclick="searchCustom()">
+      Pretraži YouTube 🔍
+    </button>
+
+    <h3>▶️ Pusti YouTube video</h3>
 
     <input
       type="url"
       id="youtubeUrl"
-      placeholder="Zalijepi YouTube link ovdje">
+      placeholder="Zalijepi YouTube link (opcionalno)">
 
     <button onclick="loadVideo()">Pusti video</button>
 
@@ -224,6 +277,29 @@ footer {
 </footer>
 
 <script>
+
+// YOUTUBE PRETRAGA
+
+function searchCartoon(query) {
+  const url = "https://www.youtube.com/results?search_query=" +
+    encodeURIComponent(query);
+
+  window.open(url, "_blank", "noopener,noreferrer");
+}
+
+// VLASTITA PRETRAGA NA BOSANSKOM
+
+function searchCustom() {
+  const query = document.getElementById("cartoonSearch").value.trim();
+
+  if (!query) {
+    alert("Upiši naziv crtića.");
+    return;
+  }
+
+  searchCartoon(query + " na bosanskom sinhronizovano");
+}
+
 
 // YOUTUBE PLAYER
 
