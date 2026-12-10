@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>YouTube + English Quiz</title>
+<title>Crtani filmovi i engleski kviz</title>
 
 <style>
 * {
@@ -20,25 +20,29 @@ body {
 
 header {
   text-align: center;
-  padding: 25px;
+  padding: 22px;
   background: linear-gradient(135deg, #2563eb, #7c3aed);
 }
 
 main {
   max-width: 950px;
   margin: auto;
-  padding: 20px;
+  padding: 15px;
 }
 
 .card {
   background: #1e293b;
-  padding: 20px;
+  padding: 18px;
   border-radius: 15px;
   margin-bottom: 20px;
 }
 
 h2 {
   color: #93c5fd;
+}
+
+h3 {
+  color: #bfdbfe;
 }
 
 input, select {
@@ -72,10 +76,10 @@ button:disabled {
 
 .cartoon-button {
   width: 100%;
-  padding: 18px;
-  font-size: 18px;
+  padding: 16px;
+  font-size: 17px;
   font-weight: bold;
-  margin: 8px 0;
+  margin: 7px 0;
 }
 
 .tom {
@@ -96,38 +100,40 @@ button:disabled {
 
 .video {
   position: relative;
-  padding-bottom: 56.25%;
-  height: 0;
+  width: 100%;
+  aspect-ratio: 16 / 9;
   overflow: hidden;
   border-radius: 12px;
   background: black;
   margin-top: 15px;
 }
 
-.video iframe {
+#player {
   position: absolute;
   width: 100%;
   height: 100%;
-  border: 0;
+  inset: 0;
 }
 
-.stats {
-  display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-
-.stat {
-  background: #334155;
+.quiz-overlay {
+  display: none;
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  background: rgba(15, 23, 42, 0.97);
   padding: 15px;
-  border-radius: 10px;
-  flex: 1;
-  min-width: 120px;
+  overflow-y: auto;
   text-align: center;
 }
 
-#quizArea {
-  display: none;
+.quiz-overlay h2 {
+  color: #facc15;
+  margin-top: 5px;
+}
+
+#question {
+  font-size: 23px;
+  margin: 15px 0;
 }
 
 .answer {
@@ -136,6 +142,11 @@ button:disabled {
   text-align: left;
   margin: 9px 0;
   background: #334155;
+  font-size: 17px;
+}
+
+.answer:hover {
+  background: #475569;
 }
 
 .answer.correct {
@@ -148,13 +159,38 @@ button:disabled {
 
 #feedback {
   font-weight: bold;
+  font-size: 17px;
   min-height: 25px;
 }
 
+.stats {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 15px;
+}
+
+.stat {
+  background: #334155;
+  padding: 13px;
+  border-radius: 10px;
+  flex: 1;
+  min-width: 120px;
+  text-align: center;
+}
+
 #timer {
-  font-size: 22px;
+  font-size: 19px;
   font-weight: bold;
   color: #facc15;
+  text-align: center;
+  margin: 15px 0;
+}
+
+.info {
+  color: #cbd5e1;
+  font-size: 14px;
+  line-height: 1.5;
 }
 
 footer {
@@ -162,113 +198,141 @@ footer {
   padding: 20px;
   color: #94a3b8;
 }
+
+@media (max-width: 600px) {
+  .quiz-overlay {
+    padding: 10px;
+  }
+
+  #question {
+    font-size: 19px;
+  }
+
+  .answer {
+    padding: 10px;
+    margin: 6px 0;
+  }
+}
 </style>
 </head>
 
 <body>
 
 <header>
-  <h1>🎬 YouTube + English Quiz</h1>
-  <p>Gledaj crtane filmove i uči engleski kroz igru!</p>
+  <h1>🎬 Crtani filmovi + Engleski kviz</h1>
+  <p>Gledaj, odgovaraj i uči engleski kroz igru!</p>
 </header>
 
 <main>
 
-  <div class="card">
-    <h2>📺 Izaberi crtani film na bosanskom!</h2>
+<div class="card">
 
-    <p style="color:#cbd5e1">
-      Izaberi omiljeni crtani film i pronađi epizode
-      na bosanskom jeziku.
-    </p>
+  <h2>📺 Izaberi crtani film</h2>
 
-    <button class="cartoon-button tom"
-      onclick="searchCartoon('Tom i Jerry na bosanskom sinhronizovano')">
-      🐱 TOM I JERRY – BOSANSKI
-    </button>
+  <p class="info">
+    Izaberi crtani film ili zalijepi YouTube link.
+    Video će se prikazivati na ovoj stranici.
+  </p>
 
-    <button class="cartoon-button pink"
-      onclick="searchCartoon('Pink Panther na bosanskom sinhronizovano')">
-      🐆 PINK PANTHER – BOSANSKI
-    </button>
+  <button class="cartoon-button tom"
+    onclick="chooseCartoon('wd9hTzK45Iw')">
+    🐱 TOM I JERRY
+  </button>
 
-    <h3>🔎 Pretraži druge crtiće</h3>
+  <button class="cartoon-button pink"
+    onclick="chooseCartoon('CQWaiuy7NlM')">
+    🐆 PINK PANTHER
+  </button>
 
-    <input
-      type="text"
-      id="cartoonSearch"
-      placeholder="Upiši naziv crtića..."
-      onkeydown="if(event.key === 'Enter') searchCustom()">
+  <h3>🔎 Pronađi drugi crtani film</h3>
 
-    <button onclick="searchCustom()">
-      Pretraži YouTube 🔍
-    </button>
+  <input
+    type="text"
+    id="cartoonSearch"
+    placeholder="Upiši naziv crtića...">
 
-    <h3>▶️ Pusti YouTube video</h3>
+  <button onclick="searchCustom()">
+    Pretraži YouTube 🔍
+  </button>
 
-    <input
-      type="url"
-      id="youtubeUrl"
-      placeholder="Zalijepi YouTube link (opcionalno)">
+  <p class="info">
+    Pretraga otvara YouTube u novom prozoru.
+    Da bi kviz mogao automatski pauzirati i nastaviti video,
+    kopiraj link iz YouTubea i zalijepi ga ispod.
+  </p>
 
-    <button onclick="loadVideo()">Pusti video</button>
+  <h3>▶️ Zalijepi YouTube link</h3>
 
-    <div class="video">
-      <iframe
-        id="videoFrame"
-        src=""
-        title="YouTube video"
-        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-        allowfullscreen>
-      </iframe>
-    </div>
+  <input
+    type="url"
+    id="youtubeUrl"
+    placeholder="https://www.youtube.com/watch?v=...">
 
-    <p style="color:#cbd5e1;font-size:13px">
-      Ako video ne dozvoljava prikaz na ovoj stranici,
-      otvori ga direktno na YouTubeu.
-    </p>
-  </div>
+  <button onclick="loadVideo()">
+    Pusti video ▶️
+  </button>
 
-  <div class="card">
-    <h2>🇬🇧 Engleski kviz</h2>
+  <div class="video">
 
-    <label>Izaberi razred:</label>
+    <div id="player"></div>
 
-    <select id="grade">
-      <option value="1">1. razred</option>
-      <option value="2">2. razred</option>
-      <option value="3">3. razred</option>
-    </select>
+    <div class="quiz-overlay" id="quizOverlay">
+      <h2>🧠 VRIJEME JE ZA PITANJE!</h2>
 
-    <button onclick="startQuiz()">Pokreni kviz</button>
+      <p>Odgovori tačno i crtić će se automatski nastaviti.</p>
 
-    <div class="stats">
-      <div class="stat">
-        <div>⭐ Bodovi</div>
-        <strong id="score">0</strong>
-      </div>
-
-      <div class="stat">
-        <div>🏆 Najbolji rezultat</div>
-        <strong id="bestScore">0</strong>
-      </div>
-    </div>
-
-    <p id="timer">Pitanje stiže za 60 sekundi.</p>
-
-    <div id="quizArea">
       <h3 id="question"></h3>
 
       <div id="answers"></div>
 
       <p id="feedback"></p>
-
-      <button id="nextButton" onclick="nextQuestion()" disabled>
-        Dalje ➜
-      </button>
     </div>
 
   </div>
+
+  <p class="info">
+    Ako YouTube ne dozvoljava prikaz nekog videa na ovoj stranici,
+    pokušaj drugi video.
+  </p>
+
+  <h2>🇬🇧 Engleski kviz</h2>
+
+  <label for="grade">Izaberi razred:</label>
+
+  <select id="grade">
+    <option value="1">1. razred</option>
+    <option value="2">2. razred</option>
+    <option value="3">3. razred</option>
+  </select>
+
+  <button onclick="startQuiz()">
+    Pokreni kviz 🎯
+  </button>
+
+  <div class="stats">
+
+    <div class="stat">
+      <div>⭐ Bodovi</div>
+      <strong id="score">0</strong>
+    </div>
+
+    <div class="stat">
+      <div>🏆 Najbolji rezultat</div>
+      <strong id="bestScore">0</strong>
+    </div>
+
+  </div>
+
+  <p id="timer">
+    Pitanje stiže nakon 90 sekundi gledanja.
+  </p>
+
+  <p class="info">
+    Kviz prati vrijeme dok se video stvarno prikazuje.
+    Kada se video pauzira, zaustavlja se i odbrojavanje.
+  </p>
+
+</div>
 
 </main>
 
@@ -276,49 +340,82 @@ footer {
   Učenje kroz zabavu ❤️
 </footer>
 
+
+<script src="https://www.youtube.com/iframe_api"></script>
+
 <script>
-
-// YOUTUBE PRETRAGA
-
-function searchCartoon(query) {
-  const url = "https://www.youtube.com/results?search_query=" +
-    encodeURIComponent(query);
-
-  window.open(url, "_blank", "noopener,noreferrer");
-}
-
-// VLASTITA PRETRAGA NA BOSANSKOM
-
-function searchCustom() {
-  const query = document.getElementById("cartoonSearch").value.trim();
-
-  if (!query) {
-    alert("Upiši naziv crtića.");
-    return;
-  }
-
-  searchCartoon(query + " na bosanskom sinhronizovano");
-}
-
 
 // YOUTUBE PLAYER
 
+let player = null;
+let playerReady = false;
+
+function onYouTubeIframeAPIReady() {
+
+  player = new YT.Player("player", {
+    width: "100%",
+    height: "100%",
+
+    videoId: "",
+
+    playerVars: {
+      playsinline: 1,
+      rel: 0
+    },
+
+    events: {
+      onReady: function() {
+        playerReady = true;
+      },
+
+      onError: function(event) {
+        alert(
+          "Ovaj video se ne može prikazati ovdje. " +
+          "Pokušaj drugi YouTube video."
+        );
+      }
+    }
+  });
+}
+
+
+// UČITAVANJE VIDEA
+
+function chooseCartoon(videoId) {
+
+  if (!playerReady) {
+    alert("YouTube player se još učitava. Pokušaj ponovo.");
+    return;
+  }
+
+  player.loadVideoById(videoId);
+  player.playVideo();
+
+  resetQuizTimer();
+}
+
 function loadVideo() {
+
   const url = document.getElementById("youtubeUrl").value.trim();
 
   let videoId = "";
 
   try {
+
     const parsed = new URL(url);
 
     if (parsed.hostname === "youtu.be") {
+
       videoId = parsed.pathname.slice(1);
+
     } else if (
       parsed.hostname === "youtube.com" ||
       parsed.hostname.endsWith(".youtube.com")
     ) {
+
       if (parsed.pathname === "/watch") {
         videoId = parsed.searchParams.get("v") || "";
+
       } else if (
         parsed.pathname.startsWith("/embed/") ||
         parsed.pathname.startsWith("/shorts/")
@@ -326,6 +423,7 @@ function loadVideo() {
         videoId = parsed.pathname.split("/")[2] || "";
       }
     }
+
   } catch (e) {
     alert("Unesi ispravan YouTube link.");
     return;
@@ -336,8 +434,36 @@ function loadVideo() {
     return;
   }
 
-  document.getElementById("videoFrame").src =
-    "https://www.youtube-nocookie.com/embed/" + videoId;
+  if (!playerReady) {
+    alert("YouTube player se još učitava. Pokušaj ponovo.");
+    return;
+  }
+
+  player.loadVideoById(videoId);
+  player.playVideo();
+
+  resetQuizTimer();
+}
+
+
+// PRETRAGA CRTIĆA
+
+function searchCustom() {
+
+  const query = document
+    .getElementById("cartoonSearch")
+    .value.trim();
+
+  if (!query) {
+    alert("Upiši naziv crtića.");
+    return;
+  }
+
+  const url =
+    "https://www.youtube.com/results?search_query=" +
+    encodeURIComponent(query + " sinhronizovano bosanski hrvatski srpski");
+
+  window.open(url, "_blank", "noopener,noreferrer");
 }
 
 
@@ -384,11 +510,17 @@ const questions = {
 // STANJE KVIZA
 
 let score = 0;
-let bestScore = Number(localStorage.getItem("englishBestScore") || 0);
+
+let bestScore = Number(
+  localStorage.getItem("englishBestScore") || 0
+);
+
 let questionIndex = 0;
-let seconds = 60;
+let seconds = 90;
 let timer = null;
+
 let quizStarted = false;
+let questionVisible = false;
 let answered = false;
 
 document.getElementById("bestScore").textContent = bestScore;
@@ -397,134 +529,187 @@ document.getElementById("bestScore").textContent = bestScore;
 // POKRETANJE KVIZA
 
 function startQuiz() {
-  clearInterval(timer);
+
+  if (!playerReady) {
+    alert("Sačekaj da se YouTube player učita.");
+    return;
+  }
 
   score = 0;
   questionIndex = 0;
   quizStarted = true;
+  questionVisible = false;
   answered = false;
 
   document.getElementById("score").textContent = score;
-  document.getElementById("quizArea").style.display = "none";
 
-  startCountdown();
-}
+  document.getElementById("quizOverlay").style.display = "none";
 
+  resetQuizTimer();
 
-// ODBROJAVANJE 60 SEKUNDI
-
-function startCountdown() {
   clearInterval(timer);
 
-  seconds = 60;
+  timer = setInterval(countPlaybackTime, 1000);
+}
+
+
+// RESET VREMENA
+
+function resetQuizTimer() {
+
+  seconds = 90;
+
+  updateTimer();
+}
+
+
+// ODBROJAVANJE SAMO DOK VIDEO RADI
+
+function countPlaybackTime() {
+
+  if (!quizStarted || questionVisible || !playerReady) {
+    return;
+  }
+
+  // Vrijeme se računa samo dok YouTube video stvarno radi.
+  if (player.getPlayerState() !== YT.PlayerState.PLAYING) {
+    document.getElementById("timer").textContent =
+      "⏸ Video je pauziran. Vrijeme ne teče.";
+    return;
+  }
+
+  seconds--;
+
   updateTimer();
 
-  timer = setInterval(() => {
-    seconds--;
-    updateTimer();
+  if (seconds <= 0) {
 
-    if (seconds <= 0) {
-      clearInterval(timer);
-      showQuestion();
-    }
-  }, 1000);
+    player.pauseVideo();
+
+    showQuestion();
+  }
 }
+
+
+// PRIKAZ ODBROJAVANJA
 
 function updateTimer() {
+
   document.getElementById("timer").textContent =
-    "⏳ Sljedeće pitanje za: " + seconds + " sekundi";
+    "⏳ Sljedeće pitanje za: " + seconds + " sekundi gledanja";
 }
 
 
-// PRIKAZ PITANJA
+// PRIKAZ PITANJA PREKO VIDEA
 
 function showQuestion() {
+
   const grade = document.getElementById("grade").value;
+
   const list = questions[grade];
 
   const item = list[questionIndex % list.length];
 
   answered = false;
+  questionVisible = true;
 
-  document.getElementById("quizArea").style.display = "block";
+  document.getElementById("quizOverlay").style.display = "block";
+
   document.getElementById("question").textContent = item.q;
+
   document.getElementById("feedback").textContent = "";
 
   const answers = document.getElementById("answers");
+
   answers.innerHTML = "";
 
-  document.getElementById("nextButton").disabled = true;
-
   item.a.forEach((answer, index) => {
+
     const button = document.createElement("button");
 
     button.className = "answer";
     button.textContent = answer;
 
-    button.onclick = () => checkAnswer(index, item.c, button);
+    button.onclick = function() {
+      checkAnswer(index, item.c, button);
+    };
 
     answers.appendChild(button);
+
   });
 
   document.getElementById("timer").textContent =
-    "Odgovori na pitanje!";
+    "🧠 Odgovori na pitanje da nastaviš gledanje!";
 }
 
 
-// PROVJERA ODGOVORA I BODOVI
+// PROVJERA ODGOVORA
 
 function checkAnswer(selected, correct, clickedButton) {
-  if (answered) return;
 
-  answered = true;
+  if (answered) return;
 
   const buttons = document.querySelectorAll(".answer");
 
-  buttons.forEach((button, index) => {
-    button.disabled = true;
+  if (selected !== correct) {
 
-    if (index === correct) {
-      button.classList.add("correct");
-    }
-  });
-
-  if (selected === correct) {
-    score++;
-
-    document.getElementById("score").textContent = score;
-
-    document.getElementById("feedback").textContent =
-      "✅ Bravo! Tačan odgovor! Osvojio/la si 1 bod.";
-
-    if (score > bestScore) {
-      bestScore = score;
-
-      localStorage.setItem("englishBestScore", bestScore);
-
-      document.getElementById("bestScore").textContent = bestScore;
-    }
-
-  } else {
     clickedButton.classList.add("wrong");
 
+    clickedButton.disabled = true;
+
     document.getElementById("feedback").textContent =
-      "❌ Nije tačno. Zeleno označeni odgovor je tačan.";
+      "❌ Nije tačno. Pokušaj ponovo!";
+
+    buttons[correct].classList.add("correct");
+
+    return;
   }
 
-  document.getElementById("nextButton").disabled = false;
-}
+  // TAČAN ODGOVOR
 
+  answered = true;
 
-// PRELAZAK NA SLJEDEĆE PITANJE
+  buttons.forEach(button => {
+    button.disabled = true;
+  });
 
-function nextQuestion() {
-  if (!quizStarted || !answered) return;
+  clickedButton.classList.add("correct");
+
+  score++;
+
+  document.getElementById("score").textContent = score;
+
+  document.getElementById("feedback").textContent =
+    "✅ BRAVO! Tačan odgovor! Video se automatski nastavlja! 🎉";
+
+  if (score > bestScore) {
+
+    bestScore = score;
+
+    localStorage.setItem("englishBestScore", bestScore);
+
+    document.getElementById("bestScore").textContent = bestScore;
+  }
 
   questionIndex++;
 
-  document.getElementById("quizArea").style.display = "none";
+  // Odmah pokrećemo video iz klika na tačan odgovor.
+  // Tako preglednik prepoznaje korisničku radnju i dozvoljava reprodukciju.
+  if (playerReady) {
+    player.playVideo();
+  }
 
-  startCountdown();
+  // Nakon kratke pohvale sklanjamo pitanje.
+  setTimeout(function() {
+
+    document.getElementById("quizOverlay").style.display = "none";
+
+    questionVisible = false;
+
+    resetQuizTimer();
+
+  }, 800);
+
 }
 
 </script>
