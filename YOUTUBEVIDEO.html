@@ -4,12 +4,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Crtani filmovi i engleski kviz</title>
 
 <style>
-* {
-  box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 body {
   margin: 0;
@@ -37,13 +36,8 @@ main {
   margin-bottom: 20px;
 }
 
-h2 {
-  color: #93c5fd;
-}
-
-h3 {
-  color: #bfdbfe;
-}
+h2 { color: #93c5fd; }
+h3 { color: #bfdbfe; }
 
 input, select {
   width: 100%;
@@ -65,9 +59,7 @@ button {
   font-size: 15px;
 }
 
-button:hover {
-  background: #1d4ed8;
-}
+button:hover { background: #1d4ed8; }
 
 button:disabled {
   background: #64748b;
@@ -82,21 +74,11 @@ button:disabled {
   margin: 7px 0;
 }
 
-.tom {
-  background: #0e7490;
-}
+.tom { background: #0e7490; }
+.tom:hover { background: #155e75; }
 
-.tom:hover {
-  background: #155e75;
-}
-
-.pink {
-  background: #be185d;
-}
-
-.pink:hover {
-  background: #9d174d;
-}
+.pink { background: #be185d; }
+.pink:hover { background: #9d174d; }
 
 .video {
   position: relative;
@@ -108,11 +90,13 @@ button:disabled {
   margin-top: 15px;
 }
 
-#player {
+/* YouTube API zamjenjuje div element iframe-om */
+.video iframe {
   position: absolute;
   width: 100%;
   height: 100%;
   inset: 0;
+  border: 0;
 }
 
 .quiz-overlay {
@@ -145,17 +129,9 @@ button:disabled {
   font-size: 17px;
 }
 
-.answer:hover {
-  background: #475569;
-}
-
-.answer.correct {
-  background: #15803d;
-}
-
-.answer.wrong {
-  background: #b91c1c;
-}
+.answer:hover { background: #475569; }
+.answer.correct { background: #15803d; }
+.answer.wrong { background: #b91c1c; }
 
 #feedback {
   font-weight: bold;
@@ -200,14 +176,8 @@ footer {
 }
 
 @media (max-width: 600px) {
-  .quiz-overlay {
-    padding: 10px;
-  }
-
-  #question {
-    font-size: 19px;
-  }
-
+  .quiz-overlay { padding: 10px; }
+  #question { font-size: 19px; }
   .answer {
     padding: 10px;
     margin: 6px 0;
@@ -224,7 +194,6 @@ footer {
 </header>
 
 <main>
-
 <div class="card">
 
   <h2>📺 Izaberi crtani film</h2>
@@ -257,8 +226,8 @@ footer {
 
   <p class="info">
     Pretraga otvara YouTube u novom prozoru.
-    Da bi kviz mogao automatski pauzirati i nastaviti video,
-    kopiraj link iz YouTubea i zalijepi ga ispod.
+    Za automatsko pauziranje i nastavljanje potrebno je
+    zalijepiti YouTube link ispod.
   </p>
 
   <h3>▶️ Zalijepi YouTube link</h3>
@@ -272,8 +241,11 @@ footer {
     Pusti video ▶️
   </button>
 
-  <div class="video">
+  <p id="playerStatus" class="info">
+    Učitavanje YouTube playera...
+  </p>
 
+  <div class="video">
     <div id="player"></div>
 
     <div class="quiz-overlay" id="quizOverlay">
@@ -287,12 +259,11 @@ footer {
 
       <p id="feedback"></p>
     </div>
-
   </div>
 
   <p class="info">
-    Ako YouTube ne dozvoljava prikaz nekog videa na ovoj stranici,
-    pokušaj drugi video.
+    Ako vlasnik videa ne dozvoljava prikaz na drugim stranicama,
+    izaberi drugi YouTube video.
   </p>
 
   <h2>🇬🇧 Engleski kviz</h2>
@@ -310,7 +281,6 @@ footer {
   </button>
 
   <div class="stats">
-
     <div class="stat">
       <div>⭐ Bodovi</div>
       <strong id="score">0</strong>
@@ -320,7 +290,6 @@ footer {
       <div>🏆 Najbolji rezultat</div>
       <strong id="bestScore">0</strong>
     </div>
-
   </div>
 
   <p id="timer">
@@ -328,12 +297,11 @@ footer {
   </p>
 
   <p class="info">
-    Kviz prati vrijeme dok se video stvarno prikazuje.
-    Kada se video pauzira, zaustavlja se i odbrojavanje.
+    Vrijeme se računa samo dok se video stvarno prikazuje.
+    Kada je video pauziran, odbrojavanje staje.
   </p>
 
 </div>
-
 </main>
 
 <footer>
@@ -341,14 +309,21 @@ footer {
 </footer>
 
 
-<script src="https://www.youtube.com/iframe_api"></script>
-
 <script>
 
+// =====================================
 // YOUTUBE PLAYER
+// =====================================
 
 let player = null;
 let playerReady = false;
+let pendingVideoId = null;
+
+function setPlayerStatus(message) {
+  document.getElementById("playerStatus").textContent = message;
+}
+
+// Ovu funkciju poziva YouTube API kada se učita.
 
 function onYouTubeIframeAPIReady() {
 
@@ -356,60 +331,98 @@ function onYouTubeIframeAPIReady() {
     width: "100%",
     height: "100%",
 
-    videoId: "",
-
     playerVars: {
       playsinline: 1,
-      rel: 0
+      rel: 0,
+      origin: window.location.origin
     },
 
     events: {
-      onReady: function() {
+
+      onReady: function(event) {
+
         playerReady = true;
+
+        setPlayerStatus("✅ YouTube player je spreman. Izaberi crtani film.");
+
+        // Ako je dijete izabralo video prije završetka učitavanja,
+        // sada ga automatski učitavamo.
+
+        if (pendingVideoId) {
+          const videoId = pendingVideoId;
+          pendingVideoId = null;
+          playSelectedVideo(videoId);
+        }
+
       },
 
       onError: function(event) {
 
-  const kod = event.data;
+        const kod = event.data;
 
-  let poruka = "";
+        let poruka = "";
 
-  if (kod === 101 || kod === 150) {
-    poruka = "Vlasnik videa ne dozvoljava prikaz na našoj stranici. Izaberi drugi video.";
-  } else if (kod === 100) {
-    poruka = "Video je obrisan, privatan ili nije dostupan.";
-  } else if (kod === 153) {
-    poruka = "YouTube ne prepoznaje stranicu koja prikazuje video. Provjerićemo postavke stranice.";
-  } else if (kod === 2) {
-    poruka = "YouTube ID videa nije ispravan.";
-  } else if (kod === 5) {
-    poruka = "YouTube trenutno ne može pokrenuti ovaj video.";
-  } else {
-    poruka = "Nepoznata YouTube greška.";
-  }
+        if (kod === 101 || kod === 150) {
+          poruka = "Vlasnik videa ne dozvoljava prikaz na ovoj stranici.";
+        } else if (kod === 100) {
+          poruka = "Video je obrisan, privatan ili nedostupan.";
+        } else if (kod === 153) {
+          poruka = "YouTube ne prepoznaje stranicu koja prikazuje video.";
+        } else if (kod === 2) {
+          poruka = "ID videa nije ispravan.";
+        } else if (kod === 5) {
+          poruka = "YouTube ne može pokrenuti ovaj video.";
+        } else {
+          poruka = "Došlo je do YouTube greške.";
+        }
 
-  alert("YouTube greška broj: " + kod + "\n\n" + poruka);
+        setPlayerStatus("❌ YouTube greška " + kod + ": " + poruka);
 
-}
+        alert(
+          "YouTube greška broj: " + kod + "\n\n" + poruka
+        );
+
+      }
+
     }
   });
+
 }
 
 
-// UČITAVANJE VIDEA
+// =====================================
+// POKRETANJE VIDEA
+// =====================================
 
-function chooseCartoon(videoId) {
+function playSelectedVideo(videoId) {
 
-  if (!playerReady) {
-    alert("YouTube player se još učitava. Pokušaj ponovo.");
+  questionVisible = false;
+
+  document.getElementById("quizOverlay").style.display = "none";
+
+  resetQuizTimer();
+
+  if (!playerReady || !player) {
+
+    pendingVideoId = videoId;
+
+    setPlayerStatus("⏳ Video će se pokrenuti čim se player učita.");
+
     return;
   }
 
-  player.loadVideoById(videoId);
-  player.playVideo();
+  player.loadVideoById({
+    videoId: videoId
+  });
 
-  resetQuizTimer();
+  setPlayerStatus("▶️ Učitavam izabrani crtani film...");
 }
+
+
+function chooseCartoon(videoId) {
+  playSelectedVideo(videoId);
+}
+
 
 function loadVideo() {
 
@@ -431,39 +444,40 @@ function loadVideo() {
     ) {
 
       if (parsed.pathname === "/watch") {
+
         videoId = parsed.searchParams.get("v") || "";
 
       } else if (
         parsed.pathname.startsWith("/embed/") ||
         parsed.pathname.startsWith("/shorts/")
       ) {
+
         videoId = parsed.pathname.split("/")[2] || "";
+
       }
     }
 
   } catch (e) {
+
     alert("Unesi ispravan YouTube link.");
     return;
+
   }
 
   if (!/^[a-zA-Z0-9_-]{11}$/.test(videoId)) {
+
     alert("YouTube link nije ispravan.");
     return;
+
   }
 
-  if (!playerReady) {
-    alert("YouTube player se još učitava. Pokušaj ponovo.");
-    return;
-  }
-
-  player.loadVideoById(videoId);
-  player.playVideo();
-
-  resetQuizTimer();
+  playSelectedVideo(videoId);
 }
 
 
+// =====================================
 // PRETRAGA CRTIĆA
+// =====================================
 
 function searchCustom() {
 
@@ -478,13 +492,17 @@ function searchCustom() {
 
   const url =
     "https://www.youtube.com/results?search_query=" +
-    encodeURIComponent(query + " sinhronizovano bosanski hrvatski srpski");
+    encodeURIComponent(
+      query + " sinhronizovano bosanski hrvatski srpski"
+    );
 
   window.open(url, "_blank", "noopener,noreferrer");
 }
 
 
+// =====================================
 // PITANJA
+// =====================================
 
 const questions = {
 
@@ -524,7 +542,9 @@ const questions = {
 };
 
 
+// =====================================
 // STANJE KVIZA
+// =====================================
 
 let score = 0;
 
@@ -543,14 +563,29 @@ let answered = false;
 document.getElementById("bestScore").textContent = bestScore;
 
 
+// =====================================
 // POKRETANJE KVIZA
+// =====================================
 
 function startQuiz() {
 
-  if (!playerReady) {
-    alert("Sačekaj da se YouTube player učita.");
+  if (!playerReady || !player) {
+
+    alert("YouTube player se još učitava. Sačekaj nekoliko sekundi.");
     return;
+
   }
+
+  const videoData = player.getVideoData();
+
+  if (!videoData || !videoData.video_id) {
+
+    alert("Prvo izaberi i pokreni crtani film.");
+    return;
+
+  }
+
+  clearInterval(timer);
 
   score = 0;
   questionIndex = 0;
@@ -564,23 +599,28 @@ function startQuiz() {
 
   resetQuizTimer();
 
-  clearInterval(timer);
-
   timer = setInterval(countPlaybackTime, 1000);
+
+  setPlayerStatus("✅ Kviz je uključen. Sretno!");
 }
 
 
+// =====================================
 // RESET VREMENA
+// =====================================
 
 function resetQuizTimer() {
 
   seconds = 90;
 
   updateTimer();
+
 }
 
 
-// ODBROJAVANJE SAMO DOK VIDEO RADI
+// =====================================
+// ODBROJAVANJE
+// =====================================
 
 function countPlaybackTime() {
 
@@ -588,11 +628,13 @@ function countPlaybackTime() {
     return;
   }
 
-  // Vrijeme se računa samo dok YouTube video stvarno radi.
   if (player.getPlayerState() !== YT.PlayerState.PLAYING) {
+
     document.getElementById("timer").textContent =
       "⏸ Video je pauziran. Vrijeme ne teče.";
+
     return;
+
   }
 
   seconds--;
@@ -604,20 +646,23 @@ function countPlaybackTime() {
     player.pauseVideo();
 
     showQuestion();
+
   }
+
 }
 
-
-// PRIKAZ ODBROJAVANJA
 
 function updateTimer() {
 
   document.getElementById("timer").textContent =
     "⏳ Sljedeće pitanje za: " + seconds + " sekundi gledanja";
+
 }
 
 
-// PRIKAZ PITANJA PREKO VIDEA
+// =====================================
+// PRIKAZ PITANJA
+// =====================================
 
 function showQuestion() {
 
@@ -656,11 +701,14 @@ function showQuestion() {
   });
 
   document.getElementById("timer").textContent =
-    "🧠 Odgovori na pitanje da nastaviš gledanje!";
+    "🧠 Odgovori na pitanje!";
+
 }
 
 
+// =====================================
 // PROVJERA ODGOVORA
+// =====================================
 
 function checkAnswer(selected, correct, clickedButton) {
 
@@ -668,10 +716,11 @@ function checkAnswer(selected, correct, clickedButton) {
 
   const buttons = document.querySelectorAll(".answer");
 
+  // POGREŠAN ODGOVOR
+
   if (selected !== correct) {
 
     clickedButton.classList.add("wrong");
-
     clickedButton.disabled = true;
 
     document.getElementById("feedback").textContent =
@@ -680,6 +729,7 @@ function checkAnswer(selected, correct, clickedButton) {
     buttons[correct].classList.add("correct");
 
     return;
+
   }
 
   // TAČAN ODGOVOR
@@ -697,7 +747,7 @@ function checkAnswer(selected, correct, clickedButton) {
   document.getElementById("score").textContent = score;
 
   document.getElementById("feedback").textContent =
-    "✅ BRAVO! Tačan odgovor! Video se automatski nastavlja! 🎉";
+    "✅ BRAVO! Tačan odgovor! Crtić se automatski nastavlja! 🎉";
 
   if (score > bestScore) {
 
@@ -706,17 +756,20 @@ function checkAnswer(selected, correct, clickedButton) {
     localStorage.setItem("englishBestScore", bestScore);
 
     document.getElementById("bestScore").textContent = bestScore;
+
   }
 
   questionIndex++;
 
-  // Odmah pokrećemo video iz klika na tačan odgovor.
-  // Tako preglednik prepoznaje korisničku radnju i dozvoljava reprodukciju.
-  if (playerReady) {
+  // Automatski nastavak videa odmah nakon tačnog odgovora.
+  // Poziv je unutar klika djeteta, što pomaže kod pravila autoplay-a.
+
+  if (playerReady && player) {
     player.playVideo();
   }
 
-  // Nakon kratke pohvale sklanjamo pitanje.
+  // Sklanjamo pitanje nakon kratke pohvale.
+
   setTimeout(function() {
 
     document.getElementById("quizOverlay").style.display = "none";
@@ -729,7 +782,14 @@ function checkAnswer(selected, correct, clickedButton) {
 
 }
 
+
+// =====================================
+// UČITAVANJE YOUTUBE API-JA
+// =====================================
+
 </script>
+
+<script src="https://www.youtube.com/iframe_api"></script>
 
 </body>
 </html>
