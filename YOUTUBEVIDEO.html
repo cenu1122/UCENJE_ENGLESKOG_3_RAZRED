@@ -369,11 +369,28 @@ function onYouTubeIframeAPIReady() {
       },
 
       onError: function(event) {
-        alert(
-          "Ovaj video se ne može prikazati ovdje. " +
-          "Pokušaj drugi YouTube video."
-        );
-      }
+
+  const kod = event.data;
+
+  let poruka = "";
+
+  if (kod === 101 || kod === 150) {
+    poruka = "Vlasnik videa ne dozvoljava prikaz na našoj stranici. Izaberi drugi video.";
+  } else if (kod === 100) {
+    poruka = "Video je obrisan, privatan ili nije dostupan.";
+  } else if (kod === 153) {
+    poruka = "YouTube ne prepoznaje stranicu koja prikazuje video. Provjerićemo postavke stranice.";
+  } else if (kod === 2) {
+    poruka = "YouTube ID videa nije ispravan.";
+  } else if (kod === 5) {
+    poruka = "YouTube trenutno ne može pokrenuti ovaj video.";
+  } else {
+    poruka = "Nepoznata YouTube greška.";
+  }
+
+  alert("YouTube greška broj: " + kod + "\n\n" + poruka);
+
+}
     }
   });
 }
