@@ -1,0 +1,415 @@
+
+<!DOCTYPE html>
+<html lang="bs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>English Kids - Učimo engleski</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #eef4ff;
+  color: #263454;
+}
+
+header {
+  background: linear-gradient(120deg,#6258e8,#36a9e8);
+  color: white;
+  text-align: center;
+  padding: 28px 15px;
+}
+
+header h1 { margin: 0; font-size: 32px; }
+header p { margin-bottom: 0; }
+
+.container {
+  max-width: 850px;
+  margin: 25px auto;
+  padding: 15px;
+}
+
+.card {
+  background: white;
+  border-radius: 22px;
+  padding: 25px;
+  margin-bottom: 20px;
+  box-shadow: 0 5px 20px #253b6815;
+  text-align: center;
+}
+
+h2 { color: #6258e8; }
+
+.grades {
+  display: grid;
+  grid-template-columns: repeat(4,1fr);
+  gap: 10px;
+}
+
+.grade {
+  border: 0;
+  border-radius: 15px;
+  padding: 20px 5px;
+  background: #e8e5ff;
+  font-size: 20px;
+  font-weight: bold;
+  cursor: pointer;
+  color: #5144bd;
+}
+
+.grade:hover, .grade.active {
+  background: #6258e8;
+  color: white;
+}
+
+button {
+  border: 0;
+  border-radius: 12px;
+  padding: 13px 20px;
+  background: #6258e8;
+  color: white;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+  margin: 5px;
+}
+
+button:hover { opacity: .85; }
+
+#question { font-size: 25px; margin: 25px 0; }
+
+.answers {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.answer {
+  background: #eaf2ff;
+  color: #263454;
+  padding: 20px 10px;
+  font-size: 19px;
+  min-height: 65px;
+}
+
+.answer.correct { background: #b8f3ce; color: #145c32; }
+.answer.wrong { background: #ffd0d0; color: #8c2020; }
+
+#feedback {
+  font-size: 22px;
+  font-weight: bold;
+  min-height: 35px;
+  margin: 18px;
+}
+
+.progress {
+  height: 12px;
+  background: #e5e5e5;
+  border-radius: 20px;
+  overflow: hidden;
+  margin: 15px 0;
+}
+
+#progressBar {
+  height: 100%;
+  width: 0%;
+  background: #36bd83;
+  transition: .3s;
+}
+
+.hidden { display: none; }
+
+#picture {
+  font-size: 75px;
+  margin: 10px;
+}
+
+.stats {
+  display: flex;
+  justify-content: space-around;
+  font-size: 18px;
+  font-weight: bold;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+footer {
+  text-align: center;
+  padding: 20px;
+  color: #777;
+}
+
+@media(max-width:550px) {
+  .grades { grid-template-columns: 1fr 1fr; }
+  .answers { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>🌈 ENGLISH KIDS 🌈</h1>
+  <p>Learn English through fun and games!</p>
+</header>
+
+<div class="container">
+
+  <section class="card" id="startScreen">
+    <h2>Dobro došli, mali učenici! 🎓</h2>
+    <p>Izaberite svoj razred:</p>
+
+    <div class="grades">
+      <button class="grade" onclick="startGame(1)">1. razred</button>
+      <button class="grade" onclick="startGame(2)">2. razred</button>
+      <button class="grade" onclick="startGame(3)">3. razred</button>
+      <button class="grade" onclick="startGame(4)">4. razred</button>
+    </div>
+  </section>
+
+  <section class="card hidden" id="quizScreen">
+
+    <div class="stats">
+      <span id="gradeLabel">Razred</span>
+      <span>⭐ Bodovi: <span id="score">0</span></span>
+      <span>📝 <span id="counter">1/10</span></span>
+    </div>
+
+    <div class="progress">
+      <div id="progressBar"></div>
+    </div>
+
+    <div id="picture">🐱</div>
+
+    <h2 id="category">VOCABULARY</h2>
+
+    <div id="question">What is this?</div>
+
+    <button onclick="speakQuestion()">🔊 Poslušaj pitanje</button>
+
+    <div class="answers" id="answers"></div>
+
+    <div id="feedback"></div>
+
+    <button id="nextButton" class="hidden" onclick="nextQuestion()">
+      Sljedeće pitanje ➜
+    </button>
+
+  </section>
+
+  <section class="card hidden" id="resultScreen">
+    <h2>🎉 Bravo! Završili ste kviz!</h2>
+    <div style="font-size:65px" id="resultEmoji">🏆</div>
+    <h2 id="resultText"></h2>
+    <p id="resultScore"></p>
+    <button onclick="restartGame()">Igraj ponovo 🔄</button>
+    <button onclick="home()">Izaberi drugi razred 🏠</button>
+  </section>
+
+</div>
+
+<footer>
+  🌟 English Kids – Learning is fun! 🌟
+</footer>
+
+<script>
+
+const questions = {
+
+1: [
+ {q:"What is this?",p:"🐱",a:["Cat","Dog","Bird","Fish"],c:0,cat:"ANIMALS"},
+ {q:"What colour is the sun?",p:"☀️",a:["Blue","Yellow","Green","Black"],c:1,cat:"COLORS"},
+ {q:"How do you say pas in English?",p:"🐶",a:["Cat","Fish","Dog","Bird"],c:2,cat:"ANIMALS"},
+ {q:"What number is this: THREE?",p:"3️⃣",a:["One","Two","Three","Four"],c:2,cat:"NUMBERS"},
+ {q:"What is this?",p:"🍎",a:["Apple","Banana","Orange","Pear"],c:0,cat:"FOOD"},
+ {q:"How do you say mama in English?",p:"👩",a:["Father","Mother","Brother","Sister"],c:1,cat:"FAMILY"},
+ {q:"What colour is grass?",p:"🌱",a:["Red","Pink","Green","Black"],c:2,cat:"COLORS"},
+ {q:"What is this?",p:"☀️",a:["Moon","Sun","Star","Cloud"],c:1,cat:"NATURE"},
+ {q:"How many fingers do you have on one hand?",p:"✋",a:["Three","Four","Five","Six"],c:2,cat:"NUMBERS"},
+ {q:"What is this?",p:"🐟",a:["Dog","Fish","Cat","Duck"],c:1,cat:"ANIMALS"}
+],
+
+2: [
+ {q:"What is the plural of CAT?",p:"🐱",a:["Cates","Cats","Caties","Cat"],c:1,cat:"PLURALS"},
+ {q:"Complete: I ___ happy.",p:"😊",a:["am","is","are","be"],c:0,cat:"GRAMMAR"},
+ {q:"What is the opposite of BIG?",p:"🐘",a:["Tall","Small","Long","Happy"],c:1,cat:"OPPOSITES"},
+ {q:"Choose the correct colour: The sky is ___.",p:"🌤️",a:["Green","Blue","Red","Pink"],c:1,cat:"COLORS"},
+ {q:"What is the plural of DOG?",p:"🐶",a:["Dogs","Doges","Dog","Dogies"],c:0,cat:"PLURALS"},
+ {q:"Complete: She ___ a girl.",p:"👧",a:["am","are","is","be"],c:2,cat:"GRAMMAR"},
+ {q:"What is the opposite of HOT?",p:"🔥",a:["Warm","Cold","Big","Fast"],c:1,cat:"OPPOSITES"},
+ {q:"Choose: I have ___ apple.",p:"🍎",a:["a","an","the","is"],c:1,cat:"GRAMMAR"},
+ {q:"What day comes after Monday?",p:"📅",a:["Sunday","Friday","Tuesday","Saturday"],c:2,cat:"DAYS"},
+ {q:"Complete: They ___ friends.",p:"👫",a:["is","am","are","be"],c:2,cat:"GRAMMAR"}
+],
+
+3: [
+ {q:"Choose the correct form: He ___ football.",p:"⚽",a:["play","plays","playing","are play"],c:1,cat:"PRESENT SIMPLE"},
+ {q:"What is the past of GO?",p:"🚶",a:["Goed","Going","Went","Goes"],c:2,cat:"PAST SIMPLE"},
+ {q:"Complete: There ___ two cats.",p:"🐈🐈",a:["is","are","am","be"],c:1,cat:"GRAMMAR"},
+ {q:"Choose: I ___ got a sister.",p:"👧",a:["has","have","is","are"],c:1,cat:"HAVE GOT"},
+ {q:"What is the opposite of EXPENSIVE?",p:"💰",a:["Cheap","Rich","Tall","Fast"],c:0,cat:"VOCABULARY"},
+ {q:"Choose: She ___ swimming now.",p:"🏊",a:["is","are","am","be"],c:0,cat:"PRESENT CONTINUOUS"},
+ {q:"What is the plural of CHILD?",p:"👧",a:["Childs","Children","Childes","Childrens"],c:1,cat:"PLURALS"},
+ {q:"Complete: My birthday is ___ May.",p:"🎂",a:["on","at","in","by"],c:2,cat:"PREPOSITIONS"},
+ {q:"What is the comparative of TALL?",p:"🏢",a:["Tallest","Taller","More tall","Talling"],c:1,cat:"COMPARATIVES"},
+ {q:"Choose: Yesterday I ___ TV.",p:"📺",a:["watch","watches","watched","watching"],c:2,cat:"PAST SIMPLE"}
+],
+
+4: [
+ {q:"Choose: She usually ___ to school.",p:"🏫",a:["go","goes","going","gone"],c:1,cat:"PRESENT SIMPLE"},
+ {q:"What is the past of BUY?",p:"🛍️",a:["Buyed","Bought","Buys","Buying"],c:1,cat:"PAST SIMPLE"},
+ {q:"Complete: We ___ watching TV.",p:"📺",a:["is","am","are","be"],c:2,cat:"PRESENT CONTINUOUS"},
+ {q:"Choose the correct sentence:",p:"📚",a:["He have a book.","He has a book.","He haves book.","He having book."],c:1,cat:"GRAMMAR"},
+ {q:"What is the superlative of BIG?",p:"🐘",a:["Bigger","Biggest","More big","Biger"],c:1,cat:"COMPARATIVES"},
+ {q:"Complete: I went ___ school.",p:"🏫",a:["at","in","to","on"],c:2,cat:"PREPOSITIONS"},
+ {q:"What is the past of EAT?",p:"🍎",a:["Eated","Ate","Eating","Eats"],c:1,cat:"PAST SIMPLE"},
+ {q:"Choose: There isn't ___ milk.",p:"🥛",a:["some","any","many","few"],c:1,cat:"QUANTIFIERS"},
+ {q:"Complete: If it rains, I ___ stay home.",p:"🌧️",a:["will","was","am","did"],c:0,cat:"FUTURE"},
+ {q:"What is the opposite of DANGEROUS?",p:"🛡️",a:["Scary","Safe","Difficult","Strong"],c:1,cat:"VOCABULARY"}
+]
+
+};
+
+let grade = 1;
+let current = 0;
+let score = 0;
+let gameQuestions = [];
+let answered = false;
+
+function startGame(g) {
+  grade = g;
+  current = 0;
+  score = 0;
+
+  gameQuestions = [...questions[g]].sort(() => Math.random() - 0.5);
+
+  document.getElementById("startScreen").classList.add("hidden");
+  document.getElementById("resultScreen").classList.add("hidden");
+  document.getElementById("quizScreen").classList.remove("hidden");
+
+  showQuestion();
+}
+
+function showQuestion() {
+  answered = false;
+
+  const q = gameQuestions[current];
+
+  document.getElementById("gradeLabel").innerText = grade + ". razred";
+  document.getElementById("score").innerText = score;
+  document.getElementById("counter").innerText = (current+1) + "/10";
+  document.getElementById("progressBar").style.width =
+    ((current+1)/10*100) + "%";
+
+  document.getElementById("picture").innerText = q.p;
+  document.getElementById("category").innerText = q.cat;
+  document.getElementById("question").innerText = q.q;
+  document.getElementById("feedback").innerText = "";
+  document.getElementById("nextButton").classList.add("hidden");
+
+  const answers = document.getElementById("answers");
+  answers.innerHTML = "";
+
+  q.a.forEach((answer,index) => {
+    const btn = document.createElement("button");
+    btn.className = "answer";
+    btn.innerText = answer;
+    btn.onclick = () => checkAnswer(index,btn);
+    answers.appendChild(btn);
+  });
+}
+
+function checkAnswer(index,btn) {
+  if(answered) return;
+  answered = true;
+
+  const q = gameQuestions[current];
+  const buttons = document.querySelectorAll(".answer");
+
+  if(index === q.c) {
+    score += 10;
+    btn.classList.add("correct");
+    document.getElementById("feedback").innerText = "🌟 Excellent! Bravo!";
+    document.getElementById("feedback").style.color = "green";
+    speak("Excellent! Well done!");
+  } else {
+    btn.classList.add("wrong");
+    buttons[q.c].classList.add("correct");
+    document.getElementById("feedback").innerText =
+      "😊 Try again! Tačan odgovor je: " + q.a[q.c];
+    document.getElementById("feedback").style.color = "#d45b35";
+  }
+
+  document.getElementById("score").innerText = score;
+
+  document.getElementById("nextButton").classList.remove("hidden");
+}
+
+function nextQuestion() {
+  current++;
+
+  if(current < 10) {
+    showQuestion();
+  } else {
+    finishGame();
+  }
+}
+
+function finishGame() {
+  document.getElementById("quizScreen").classList.add("hidden");
+  document.getElementById("resultScreen").classList.remove("hidden");
+
+  let message = "";
+  let emoji = "";
+
+  if(score >= 90) {
+    message = "Amazing! Ti si zvijezda engleskog! 🌟";
+    emoji = "🏆";
+  } else if(score >= 70) {
+    message = "Very good! Odlično! 👏";
+    emoji = "🥇";
+  } else if(score >= 50) {
+    message = "Good job! Samo nastavi vježbati!";
+    emoji = "⭐";
+  } else {
+    message = "Keep trying! Ti to možeš!";
+    emoji = "💪";
+  }
+
+  document.getElementById("resultEmoji").innerText = emoji;
+  document.getElementById("resultText").innerText = message;
+  document.getElementById("resultScore").innerText =
+    "Osvojili ste " + score + " od 100 bodova!";
+}
+
+function speak(text) {
+  if(!("speechSynthesis" in window)) return;
+  speechSynthesis.cancel();
+  const msg = new SpeechSynthesisUtterance(text);
+  msg.lang = "en-US";
+  msg.rate = 0.85;
+  speechSynthesis.speak(msg);
+}
+
+function speakQuestion() {
+  const q = gameQuestions[current];
+  speak(q.q);
+}
+
+function restartGame() {
+  startGame(grade);
+}
+
+function home() {
+  document.getElementById("quizScreen").classList.add("hidden");
+  document.getElementById("resultScreen").classList.add("hidden");
+  document.getElementById("startScreen").classList.remove("hidden");
+}
+
+</script>
+
+</body>
+</html>
